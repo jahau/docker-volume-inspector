@@ -33,16 +33,23 @@ CI fails if a linked module is missing from this table (`lint` job).
 | `github.com/moby/docker-image-spec@v1.3.1` | v1.3.1 | Apache-2.0 | |
 | `github.com/opencontainers/go-digest@v1.0.0` | v1.0.0 | Apache-2.0 (code); CC-BY-SA-4.0 (docs, not compiled) | |
 | `github.com/opencontainers/image-spec@v1.1.1` | v1.1.1 | Apache-2.0 | |
-| `github.com/felixge/httpsnoop@v1.0.4` | v1.0.4 | MIT | via otelhttp |
-| `github.com/go-logr/logr@v1.4.2` | v1.4.2 | Apache-2.0 | via OpenTelemetry |
+| `github.com/felixge/httpsnoop@v1.1.0` | v1.1.0 | MIT | via otelhttp |
+| `github.com/go-logr/logr@v1.4.4` | v1.4.4 | Apache-2.0 | via OpenTelemetry |
 | `github.com/go-logr/stdr@v1.2.2` | v1.2.2 | Apache-2.0 | via OpenTelemetry |
-| `go.opentelemetry.io/otel@v1.35.0` | v1.35.0 | Apache-2.0 | linked by the client; no exporter is configured (no-op) |
-| `go.opentelemetry.io/otel/metric@v1.35.0` | v1.35.0 | Apache-2.0 | |
-| `go.opentelemetry.io/otel/trace@v1.35.0` | v1.35.0 | Apache-2.0 | |
-| `go.opentelemetry.io/auto/sdk@v1.1.0` | v1.1.0 | Apache-2.0 | |
-| `go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.60.0` | v0.60.0 | Apache-2.0 | |
+| `github.com/cespare/xxhash/v2@v2.3.0` | v2.3.0 | MIT | via OpenTelemetry |
+| `go.opentelemetry.io/otel@v1.48.0` | v1.48.0 | Apache-2.0, plus BSD-3-Clause for code derived from Go (both in its LICENSE file) | linked by the client; no exporter is configured (no-op) |
+| `go.opentelemetry.io/otel/metric@v1.48.0` | v1.48.0 | Apache-2.0 + BSD-3-Clause (as above) | |
+| `go.opentelemetry.io/otel/trace@v1.48.0` | v1.48.0 | Apache-2.0 + BSD-3-Clause (as above) | |
+| `go.opentelemetry.io/otel/log@v1.48.0` | v1.48.0 | Apache-2.0 + BSD-3-Clause (as above) | |
+| `go.opentelemetry.io/auto/sdk@v1.2.2` | v1.2.2 | Apache-2.0 | |
+| `go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0` | v0.73.0 | Apache-2.0 + BSD-3-Clause (as above) | |
 | `github.com/Microsoft/go-winio@v0.6.2` | v0.6.2 | MIT | Windows builds only (named pipes) |
-| `golang.org/x/sys@v0.33.0` | v0.33.0 | BSD-3-Clause | Windows builds only |
+| `golang.org/x/sys@v0.50.0` | v0.50.0 | BSD-3-Clause | Windows builds only |
+
+The OpenTelemetry modules are upgraded beyond what `moby/moby/client` v0.6.3 requires (otel
+v1.35.0, otelhttp v0.60.0) because `govulncheck` reports GO-2026-6974 as reachable in
+`go.opentelemetry.io/otel/trace` v1.35.0 (fixed in v1.47.0). The tests and `govulncheck` pass with
+the versions above.
 
 None of these modules ships a `NOTICE` file at the versions above (checked in the module cache),
 so Apache-2.0 section 4(d) adds no attribution beyond the licence text.
