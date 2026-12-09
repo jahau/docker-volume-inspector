@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). The JSON documents have their own schema version; see
+[docs/json-format.md](docs/json-format.md).
 
-First implementation, under review.
+## [Unreleased]
+
+## [0.1.0] - 2026-12-09
+
+First release.
+
+### Added
 
 - Read-only volume inspection through the official Docker Go client
   (`github.com/moby/moby/client`, API version negotiation 1.40–1.57). All requests pass a
@@ -24,3 +33,6 @@ First implementation, under review.
   unsupported API versions. Docker contexts are resolved like the docker CLI (non-TLS).
 - Mocked Engine API tests, fixture and golden report tests, integration tests against a disposable
   daemon in CI, reproducible release archives with third-party licences.
+
+[Unreleased]: https://github.com/jahau/docker-volume-inspector/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/jahau/docker-volume-inspector/releases/tag/v0.1.0
