@@ -1,5 +1,209 @@
 # docker-volume-inspector
 
-Read-only Docker volume inspector: container-to-volume mapping, unused-volume classification, sizes when available, JSON and terminal reports, snapshot diffs. Never deletes anything.
+See which containers use each Docker volume, which volumes nothing references, and how big
+they are, without changing anything. The tool only reads from the Docker API. It never
+deletes or modifies Docker objects, never starts helper containers and never reads volume
+contents.
 
-> Work in progress: the first version is under review in an open pull request.
+```text
+docker-volume-inspector --sizes
+```
+
+![Terminal report](docs/screenshots/terminal.png)
+
+## What it guarantees
+
+- **Read-only by construction.** Every Docker request goes through a narrow interface with five
+  read methods. A request allowlist (`GET /_ping`, `/version`, `/volumes`, `/containers/json`,
+  `/system/df?type=volume`) is checked before anything is sent, so a mutating call cannot leave
+  the process even if a bug tried one. Tests call `VolumeRemove`, `VolumePrune`,
+  `ContainerCreate`, `ExecCreate` and others on the real client and check that none reaches the
+  daemon. See [SECURITY.md](SECURITY.md).
+- **No "safe to delete".** Volumes are classified by what references them. Even an unreferenced
+  volume comes with the checks a human still has to make: backups, Compose projects, use outside
+  Docker.
+- **Unknown stays unknown.** A size the daemon cannot measure is `unavailable` with a reason,
+  never 0. Unsupported or unknown volume drivers are reported as such.
+- **Accurate references.** Stopped containers count (Docker refuses to remove their volumes). Bind
+  mounts of a volume's directory, which Docker does *not* count, are detected. The result is
+  cross-checked with the daemon's own `dangling` filter, and disagreements are reported instead of
+  guessed.
+- **Private by default.** Host paths (mount points, bind sources, Compose working directories)
+  and driver option values are redacted unless you pass `--show-host-paths`. Credentials in mount
+  options stay masked even then.
+- **Deterministic.** Same daemon state and timestamp, byte-identical JSON and terminal output.
+
+## How it compares
+
+| Tool | What it gives you | Difference |
+| --- | --- | --- |
+| `docker system df -v` | Size and number of links per volume | No container names, no stopped/bind distinction, no JSON snapshots or diffs. docker-volume-inspector `--sizes` uses the same daemon endpoint, so sizes match. |
+| `docker volume ls -f dangling=true` | Volumes no container references | Doesn't explain *who* references the others, treats a volume used only by a stopped container like one used by a running one, and misses bind mounts of volume directories. |
+| dockreap | Removes anonymous volumes | A cleanup tool: it deletes. This tool never does. |
+| Docker Desktop "Disk usage" extension | GUI view of space and cleanup actions | Docker Desktop only, not scriptable, no snapshot comparison. |
+
+If you only need sizes, `docker system df -v` is enough. Use this tool when you want a read-only
+dependency map with machine-readable snapshots you can compare over time, for example before
+and after a cleanup or a Compose migration.
+
+## Install
+
+With Go 1.26 or newer:
+
+```sh
+go install github.com/jahau/docker-volume-inspector/cmd/docker-volume-inspector@latest
+docker-volume-inspector version
+```
+
+Or build from a checkout:
+
+```sh
+go build -trimpath ./cmd/docker-volume-inspector
+```
+
+No release has been published yet. Release archives are reproducible: building a commit with
+`scripts/build-release.sh <version>` and the toolchain pinned in `go.mod` (go1.27.4) gives
+byte-identical archives, which CI checks.
+
+## Usage
+
+```text
+docker-volume-inspector [scan] [flags]                inspect the daemon (default command)
+docker-volume-inspector show [flags] <snapshot.json>  print a saved JSON report
+docker-volume-inspector compare [flags] <old.json> <new.json>
+docker-volume-inspector serve [flags]                 local read-only web dashboard
+docker-volume-inspector version
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--host HOST` | Docker host. Default: `DOCKER_HOST` (with `DOCKER_TLS_VERIFY`/`DOCKER_CERT_PATH`), then the current docker context, then the platform default socket or pipe. |
+| `--json FILE` | Also write the JSON report (`-` writes it to stdout instead of the terminal report). Files are created with mode 0600. |
+| `--sizes` | Ask the daemon for volume sizes (`GET /system/df?type=volume`). Off by default: the daemon walks every local volume directory, which can take a while on large volumes. |
+| `--size-timeout DUR` | Limit for the size query (default `10m`). If it expires, sizes are reported as unavailable and the rest of the report is still produced. |
+| `--timeout DUR` | Limit for all other requests together (default `60s`). |
+| `--show-host-paths` | Do not redact host paths and driver option values. Review the output before sharing it. |
+| `--timestamp TIME` | Report time (RFC 3339). Default: `SOURCE_DATE_EPOCH`, else now. |
+| `--category CAT` | List only one category in the terminal report. |
+| `--verbose` | Show the reason for each category and the checks to make before removing a volume. |
+| `--no-color` / `--color` | Disable / force ANSI colors. `NO_COLOR` is honoured. |
+| `--quiet` | No terminal report (with `--json FILE`). |
+
+Exit status: `0` success, `1` file or snapshot error, `2` usage error, `3` Docker unreachable,
+permission denied or unsupported API version. Unused volumes and snapshot differences do not
+change the exit status.
+
+### Categories
+
+| Category | Meaning |
+| --- | --- |
+| `in-use` | Mounted by a running, paused or restarting container. |
+| `stopped-only` | Mounted only by stopped (created, exited, dead) containers. Docker still considers it in use. |
+| `unreferenced` | No container on this daemon references this named volume. |
+| `anonymous-unreferenced` | The same, for an anonymous volume. |
+| `unknown` | References can't be determined reliably (cluster volumes, or the daemon disagrees). |
+
+"Unreferenced" is not "safe to delete". The JSON report and `--verbose` list, per volume, what
+Docker can't tell you: whether a Compose project will reuse it, whether something outside
+Docker uses it, and whether the data is backed up.
+
+### Snapshots and comparison
+
+```sh
+docker-volume-inspector --sizes --json before.json --quiet
+# ... time passes, or you clean up ...
+docker-volume-inspector --sizes --json after.json --quiet
+docker-volume-inspector compare before.json after.json
+```
+
+`compare` lists added and removed volumes, category changes, references added, removed or
+changed (a Compose container recreated under the same name shows as a new container ID, not as
+a removal plus an addition), and size changes where both sizes are known.
+[docs/json-format.md](docs/json-format.md) describes both JSON documents.
+
+### Dashboard (optional)
+
+```sh
+docker-volume-inspector serve                    # live view on http://127.0.0.1:7391/
+docker-volume-inspector serve --sizes            # include sizes (each page load runs the size query)
+docker-volume-inspector serve --input after.json # browse a saved snapshot, no Docker access
+```
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+The dashboard listens only on a loopback address (`127.0.0.1`, `::1` or `localhost`) and refuses
+anything else. It accepts only `GET`/`HEAD` requests whose `Host` header names that loopback
+address and port (protection against DNS rebinding), runs no scripts, loads nothing from other
+sites (all assets are embedded) and has no buttons that change anything. `/report.json` serves the
+same JSON as `--json`.
+
+## Try it
+
+**Without Docker**, on the bundled fixture snapshot:
+
+```sh
+git clone https://github.com/jahau/docker-volume-inspector
+cd docker-volume-inspector
+go run ./cmd/docker-volume-inspector show testdata/golden/demo.json --verbose
+go run ./cmd/docker-volume-inspector compare testdata/golden/demo.json testdata/golden/demo-later.json
+go run ./cmd/docker-volume-inspector serve --input testdata/golden/demo.json
+```
+
+The fixture covers every category, an NFS-backed `local` volume, a plugin driver, a size the
+daemon could not compute, and a container that bind-mounts a volume directory.
+
+**With a disposable Docker daemon** (a VM, a CI runner, a fresh Docker Desktop):
+
+```sh
+bash scripts/demo-env.sh up      # creates a few containers and volumes labelled io.github.jahau.dvi.demo=1
+go run ./cmd/docker-volume-inspector --sizes --verbose
+go run ./cmd/docker-volume-inspector serve --sizes
+bash scripts/demo-env.sh down    # removes only objects with that label
+```
+
+The screenshots above were taken from exactly this demo environment on a GitHub Actions runner
+(see the `integration` job in `.github/workflows/ci.yml`): the terminal screenshot renders the
+tool's real ANSI output, and the dashboard screenshot is a headless-browser capture of
+`serve --input` on the snapshot from that run, which is committed as
+[examples/demo-snapshot.json](examples/demo-snapshot.json).
+
+## Permissions and limitations
+
+- Access to the Docker socket is root-equivalent, and the tool needs the same access as the
+  `docker` CLI. On "permission denied" it explains the options and exits with status 3; it never
+  escalates. [SECURITY.md](SECURITY.md) covers using a filtering API proxy instead.
+- Sizes come only from the daemon (`/system/df`), which measures `local` volumes. Plugin drivers,
+  and `local` volumes backed by NFS/CIFS/device mount options, are reported as unavailable with
+  the reason. The tool does not start a helper container to measure them.
+- References are what this daemon knows. Swarm services on other nodes, other daemons sharing
+  the same storage, host processes, cron jobs and backup tools that read volume directories are
+  invisible to Docker and therefore to this tool.
+- Anonymous volumes are recognized by Docker's `com.docker.volume.anonymous` label (Docker 23+)
+  or, for older volumes, by their 64-hex-digit generated name; the report says which.
+- Bind-mount detection compares the paths the daemon reports, as strings (case-insensitively for
+  Windows paths). Symlinks or other paths that lead to the same directory are not resolved,
+  because the tool never touches the host file system.
+- Supported Engine API versions: 1.40 (Docker 19.03) to 1.57, negotiated automatically. On
+  daemons older than API 1.42 the size query is not limited to volumes and is slower.
+- `ssh://` Docker hosts and TLS-protected docker contexts are not supported; use `DOCKER_HOST`
+  with `DOCKER_TLS_VERIFY`/`DOCKER_CERT_PATH`, or forward the socket.
+
+## Development
+
+```sh
+go test ./...                                                    # unit, mocked-API, fixture and golden tests
+go test ./cmd/... -run 'TestGolden|TestCompareGolden' -update    # refresh golden files after an intended change
+DVI_INTEGRATION=1 go test -count=1 ./internal/integration/       # ONLY against a disposable daemon
+```
+
+CI (`.github/workflows/ci.yml`) runs formatting, vet, a tidy/verify check, a licence-coverage
+check for every linked module, tests on Linux, macOS and Windows, the race detector,
+integration tests and the demo environment against a disposable Docker daemon on Ubuntu,
+`govulncheck`, and a double build that proves release archives are reproducible. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Docker client (`github.com/moby/moby/client`) and its
+dependencies are Apache-2.0, MIT or BSD-3-Clause; see
+[docs/license-review.md](docs/license-review.md).
