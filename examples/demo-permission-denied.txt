@@ -1,0 +1,2 @@
+docker-volume-inspector: permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+The current user cannot open the Docker API socket. Access to the socket is equivalent to root on the host, so this tool does not try to work around it. Options: run the tool as a user who already has Docker access, use rootless Docker, or point --host / DOCKER_HOST at a read-only API proxy. See SECURITY.md.
