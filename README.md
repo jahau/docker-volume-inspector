@@ -161,11 +161,17 @@ go run ./cmd/docker-volume-inspector serve --sizes
 bash scripts/demo-env.sh down    # removes only objects with that label
 ```
 
-The screenshots above were taken from exactly this demo environment on a GitHub Actions runner
-(see the `integration` job in `.github/workflows/ci.yml`): the terminal screenshot renders the
-tool's real ANSI output, and the dashboard screenshot is a headless-browser capture of
-`serve --input` on the snapshot from that run, which is committed as
-[examples/demo-snapshot.json](examples/demo-snapshot.json).
+The screenshots in this README come from exactly this demo environment on a GitHub Actions
+runner (the `integration` job in `.github/workflows/ci.yml`, Docker Engine 29.4.2). The terminal
+screenshot is the tool's real ANSI output from that run, rendered as HTML and captured with
+headless Chrome. The dashboard screenshots are headless-Chrome captures of `serve --input` on the
+snapshot from the same run, in light mode and in dark mode with the `in-use` filter
+([dark screenshot](docs/screenshots/dashboard-dark.png)). The run's outputs are committed:
+[examples/demo-snapshot.json](examples/demo-snapshot.json),
+[examples/demo-terminal-verbose.txt](examples/demo-terminal-verbose.txt) (with `--verbose`) and
+[examples/demo-permission-denied.txt](examples/demo-permission-denied.txt) (the same binary run
+as a user without access to the Docker socket). The version string in them is the Go
+pseudo-version of the CI build.
 
 ## Permissions and limitations
 
