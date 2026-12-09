@@ -1,0 +1,12 @@
+{
+  "Platform": {"Name": "Docker Engine - Community"},
+  "Version": "29.1.3",
+  "ApiVersion": "1.52",
+  "MinAPIVersion": "1.44",
+  "Os": "linux",
+  "Arch": "amd64",
+  "KernelVersion": "6.8.0-1020-azure",
+  "GoVersion": "go1.25.5",
+  "GitCommit": "0000000",
+  "BuildTime": "2026-11-01T00:00:00.000000000+00:00"
+}

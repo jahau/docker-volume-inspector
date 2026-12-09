@@ -1,0 +1,54 @@
+Docker volume report (docker-volume-inspector dev, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.1.3, API 1.52, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       6 available (53.0 MiB known), 4 unavailable
+
+Summary 10 volumes; 5 of 7 containers mount volumes
+  in use (running container)               3
+  referenced only by stopped containers    1
+  unreferenced (named)                     3
+  unreferenced (anonymous)                 2
+  reference state unknown                  1
+  drivers: 9 local, 1 other (unsupported), 0 unknown
+
+Volumes (category unreferenced: 3 of 10)
+  NAME          DRIVER      CATEGORY      SIZE         REFERENCED BY
+  legacy_cache  local       unreferenced  4.0 KiB      -
+  odd_labels    local       unreferenced  unavailable  -
+  plugin_data   rexray/ebs  unreferenced  unavailable  -
+
+Unavailable sizes
+  odd_labels: not included in the daemon's disk-usage response (created or removed during the scan?)
+  plugin_data: driver "rexray/ebs" is not supported: the daemon reports sizes only for the local driver
+
+Unsupported or unknown drivers
+  plugin_data: driver rexray/ebs (unsupported): sizes and data location are not known to this tool
+
+Details
+  legacy_cache
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-06-30T12:00:00Z
+    before removing, verify:
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  odd_labels
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-11-16T07:00:00Z
+    before removing, verify:
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  plugin_data
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-09-01T00:00:00Z
+    before removing, verify:
+      - Driver "rexray/ebs" may keep data on remote or shared storage; removing the volume can delete data that other hosts use.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+
+Warnings
+  - container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check (listed per volume above).

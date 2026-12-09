@@ -1,0 +1,26 @@
+Snapshot comparison
+  old  2026-12-01T09:00:00Z  Docker 29.1.3  10 volumes
+  new  2026-12-01T09:00:00Z  Docker 29.1.3  10 volumes
+
+  category                  old    new
+  in-use                      3      4
+  stopped-only                1      0
+  unreferenced                3      3
+  anonymous-unreferenced      2      2
+  unknown                     1      1
+
+Added (1)
+  + shop_cache  local  unreferenced  0 reference(s)  size 8.0 KiB
+
+Removed (1)
+  - legacy_cache  local  unreferenced  0 reference(s)  size 4.0 KiB
+
+Changed (2)
+  ~ shop_db
+      size: 50.0 MiB -> 60.0 MiB (+10.0 MiB)
+      * reference shop-db-1 -> /var/lib/postgresql/data: containerId c0ffee01a1b2 -> c0ffee11a1b2
+  ~ shop_uploads
+      category: stopped-only -> in-use
+      * reference shop-web-1 -> /app/uploads: state exited -> running
+
+Unchanged: 7 volume(s)

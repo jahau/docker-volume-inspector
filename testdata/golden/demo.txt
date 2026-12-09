@@ -1,0 +1,43 @@
+Docker volume report (docker-volume-inspector dev, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.1.3, API 1.52, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       6 available (53.0 MiB known), 4 unavailable
+
+Summary 10 volumes; 5 of 7 containers mount volumes
+  in use (running container)               3
+  referenced only by stopped containers    1
+  unreferenced (named)                     3
+  unreferenced (anonymous)                 2
+  reference state unknown                  1
+  drivers: 9 local, 1 other (unsupported), 0 unknown
+
+Volumes
+  NAME           DRIVER      CATEGORY                SIZE         REFERENCED BY
+  3f1c9a7e5b2d…  local       anonymous-unreferenced  0 B          -
+  a0b1c2d3e4f5…  local       anonymous-unreferenced  unavailable  -
+  ghost_vol      local       unknown                 0 B          -
+  legacy_cache   local       unreferenced            4.0 KiB      -
+  nfs_media      local       in-use                  unavailable  media-1 (running) -> /media
+  odd_labels     local       unreferenced            unavailable  -
+  plugin_data    rexray/ebs  unreferenced            unavailable  -
+  reports_vol    local       in-use                  2.0 MiB      reporter (running, bind mount of volume dir) -> /reports
+  shop_db        local       in-use                  50.0 MiB     shop-backup-1 (exited, ro) -> /backup
+                                                                  shop-db-1 (running) -> /var/lib/postgresql/data
+  shop_uploads   local       stopped-only            1.0 MiB      shop-web-1 (exited) -> /app/uploads
+
+Unavailable sizes
+  a0b1c2d3e4f5…: the daemon did not compute a size (reported -1)
+  nfs_media: local volume with mount options (type=nfs): the daemon measures only the local mount point, not the backing storage
+  odd_labels: not included in the daemon's disk-usage response (created or removed during the scan?)
+  plugin_data: driver "rexray/ebs" is not supported: the daemon reports sizes only for the local driver
+
+Unsupported or unknown drivers
+  plugin_data: driver rexray/ebs (unsupported): sizes and data location are not known to this tool
+
+Warnings
+  - container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check: --verbose or the JSON report lists them per volume.
