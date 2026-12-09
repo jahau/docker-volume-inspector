@@ -1,0 +1,19 @@
+{
+  "VolumeUsage": {
+    "ActiveCount": 4,
+    "TotalCount": 9,
+    "Reclaimable": 4096,
+    "TotalSize": 55578624,
+    "Items": [
+      {"Driver": "local", "Name": "shop_db", "Mountpoint": "/var/lib/docker/volumes/shop_db/_data", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 2, "Size": 62914560}},
+      {"Driver": "local", "Name": "shop_uploads", "Mountpoint": "/var/lib/docker/volumes/shop_uploads/_data", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 1, "Size": 1048576}},
+      {"Driver": "local", "Name": "shop_cache", "Mountpoint": "/var/lib/docker/volumes/shop_cache/_data", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 0, "Size": 8192}},
+      {"Driver": "local", "Name": "3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 0, "Size": 0}},
+      {"Driver": "local", "Name": "a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 0, "Size": -1}},
+      {"Driver": "local", "Name": "nfs_media", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 1, "Size": 0}},
+      {"Driver": "rexray/ebs", "Name": "plugin_data", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 0, "Size": -1}},
+      {"Driver": "local", "Name": "ghost_vol", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 1, "Size": 0}},
+      {"Driver": "local", "Name": "reports_vol", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null, "UsageData": {"RefCount": 0, "Size": 2097152}}
+    ]
+  }
+}

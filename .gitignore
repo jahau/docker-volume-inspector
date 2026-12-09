@@ -1,0 +1,13 @@
+/docker-volume-inspector
+/docker-volume-inspector.exe
+/dvi
+/dist/
+/dist1/
+/dist2/
+/demo-output/
+*.test
+*.out
+/coverage.*
+# Reports can contain volume and container names; keep them out of commits by default.
+/volumes*.json
+/snapshot*.json

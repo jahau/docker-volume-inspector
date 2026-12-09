@@ -1,0 +1,11 @@
+{
+  "Volumes": [
+    {"Driver": "local", "Name": "legacy_cache", "Mountpoint": "/var/lib/docker/volumes/legacy_cache/_data", "Scope": "local", "Labels": null, "Options": null},
+    {"Driver": "local", "Name": "3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null},
+    {"Driver": "local", "Name": "a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null},
+    {"Driver": "rexray/ebs", "Name": "plugin_data", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null},
+    {"Driver": "local", "Name": "reports_vol", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null},
+    {"Driver": "local", "Name": "odd_labels", "Mountpoint": "", "Scope": "local", "Labels": null, "Options": null}
+  ],
+  "Warnings": null
+}

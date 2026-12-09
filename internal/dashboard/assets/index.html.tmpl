@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Docker volumes · docker-volume-inspector</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Docker volumes</h1>
+  <p class="meta">Read-only view{{if .Mode}} · {{.Mode}}{{end}} · no scripts · loopback only</p>
+</header>
+<main>
+{{- if .Error}}
+  <section class="error" role="alert">
+    <h2>Could not read from Docker</h2>
+    <pre>{{.Error}}</pre>
+  </section>
+{{- else}}
+{{- with .Report}}
+  <section class="facts">
+    <dl>
+      <div><dt>Daemon</dt><dd>Docker Engine {{.Daemon.ServerVersion}} · API {{.Daemon.APIVersion}} · {{.Daemon.OS}}/{{.Daemon.Arch}} via {{.Daemon.Endpoint}}</dd></div>
+      <div><dt>Generated</dt><dd>{{.GeneratedAt}}</dd></div>
+      <div><dt>Host paths</dt><dd>{{if .Options.HostPathsRedacted}}redacted{{else}}shown (review before sharing){{end}}</dd></div>
+      <div><dt>Sizes</dt><dd>{{if .Options.SizesRequested}}{{.Summary.SizesAvailable}} available ({{bytes .Summary.KnownSizeBytes}} known), {{.Summary.SizesUnavailable}} unavailable{{else}}not requested (start with --sizes){{end}}</dd></div>
+      <div><dt>Containers</dt><dd>{{.Summary.ContainersWithMount}} of {{.Summary.ContainersInspected}} mount volumes</dd></div>
+    </dl>
+  </section>
+{{- end}}
+  <nav class="cats" aria-label="Filter by category">
+    <a href="/" class="cat all{{if not .Filter}} active{{end}}"><span class="n">{{.Report.Summary.Volumes}}</span> all volumes</a>
+    {{- range .Categories}}
+    <a href="/?category={{.ID}}" class="cat c-{{.ID}}{{if .Active}} active{{end}}"><span class="n">{{.Count}}</span> {{.Title}}</a>
+    {{- end}}
+  </nav>
+  <p class="notice"><strong>Not a deletion list.</strong> {{.Report.Notice}}</p>
+  <table>
+    <thead><tr><th>Volume</th><th>Driver</th><th>Category</th><th class="num">Size</th><th>Referenced by</th></tr></thead>
+    <tbody>
+    {{- range .Volumes}}
+    <tr>
+      <td class="name"><span title="{{.Name}}">{{short .Name}}</span>{{if .ComposeProject}}<span class="tag">compose: {{.ComposeProject}}</span>{{end}}{{if .Anonymous}}<span class="tag">anonymous</span>{{end}}</td>
+      <td>{{.Driver}}{{if ne .DriverSupport "supported"}} <span class="tag warn">{{.DriverSupport}}</span>{{end}}</td>
+      <td><span class="badge c-{{.Category}}">{{.Category}}</span></td>
+      <td class="num">{{if eq .Size.Status "unavailable"}}<span class="muted" title="{{.Size.Reason}}">unavailable</span>{{else}}{{size .Size}}{{end}}</td>
+      <td>
+        {{- if .References}}<ul class="refs">{{range .References}}<li>{{.ContainerName}} <span class="state s-{{.State}}">{{.State}}</span>{{if not .ReadWrite}} <span class="tag">ro</span>{{end}}{{if eq .Kind "bind-into-volume-dir"}} <span class="tag warn">bind mount of volume dir</span>{{end}} <span class="muted">→ {{.Destination}}</span></li>{{end}}</ul>{{else}}<span class="muted">none</span>{{end}}
+        <details><summary>Why this category · checks before removing</summary>
+          <p>{{.CategoryReason}}.</p>
+          {{- if eq .Size.Status "unavailable"}}<p>Size unavailable: {{.Size.Reason}}.</p>{{end}}
+          <ul>{{range .HumanReview}}<li>{{.}}</li>{{end}}</ul>
+        </details>
+      </td>
+    </tr>
+    {{- else}}
+    <tr><td colspan="5" class="muted">No volumes in this category.</td></tr>
+    {{- end}}
+    </tbody>
+  </table>
+{{- with .Report.Warnings}}
+  <section class="warnings">
+    <h2>Warnings</h2>
+    <ul>{{range .}}<li>{{.}}</li>{{end}}</ul>
+  </section>
+{{- end}}
+{{- end}}
+</main>
+<footer>docker-volume-inspector {{if .Report}}{{.Report.Tool.Version}}{{end}} · only GET requests to the Docker API · volume contents are never read · <a href="/report.json">report.json</a></footer>
+</body>
+</html>

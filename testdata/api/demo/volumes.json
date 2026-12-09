@@ -1,0 +1,115 @@
+{
+  "Volumes": [
+    {
+      "CreatedAt": "2026-11-02T08:15:00Z",
+      "Driver": "local",
+      "Labels": {
+        "com.docker.compose.project": "shop",
+        "com.docker.compose.project.working_dir": "/home/alice/shop",
+        "com.docker.compose.version": "2.40.3",
+        "com.docker.compose.volume": "db"
+      },
+      "Mountpoint": "/var/lib/docker/volumes/shop_db/_data",
+      "Name": "shop_db",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-11-02T08:15:01Z",
+      "Driver": "local",
+      "Labels": {
+        "com.docker.compose.project": "shop",
+        "com.docker.compose.version": "2.40.3",
+        "com.docker.compose.volume": "uploads"
+      },
+      "Mountpoint": "/var/lib/docker/volumes/shop_uploads/_data",
+      "Name": "shop_uploads",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-06-30T12:00:00Z",
+      "Driver": "local",
+      "Labels": null,
+      "Mountpoint": "/var/lib/docker/volumes/legacy_cache/_data",
+      "Name": "legacy_cache",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-11-20T10:00:00Z",
+      "Driver": "local",
+      "Labels": {
+        "com.docker.volume.anonymous": ""
+      },
+      "Mountpoint": "/var/lib/docker/volumes/3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e/_data",
+      "Name": "3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2025-12-01T09:30:00Z",
+      "Driver": "local",
+      "Labels": null,
+      "Mountpoint": "/var/lib/docker/volumes/a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1/_data",
+      "Name": "a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-10-10T10:10:10Z",
+      "Driver": "local",
+      "Labels": {},
+      "Mountpoint": "/var/lib/docker/volumes/nfs_media/_data",
+      "Name": "nfs_media",
+      "Options": {
+        "device": ":/export/media",
+        "o": "addr=10.0.0.5,username=svc,password=hunter2,rw",
+        "type": "nfs"
+      },
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-09-01T00:00:00Z",
+      "Driver": "rexray/ebs",
+      "Labels": {},
+      "Mountpoint": "/var/lib/docker/plugins/9b8a/propagated-mount/volumes/plugin_data",
+      "Name": "plugin_data",
+      "Options": {
+        "size": "20"
+      },
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-11-30T23:59:59Z",
+      "Driver": "local",
+      "Labels": null,
+      "Mountpoint": "/var/lib/docker/volumes/ghost_vol/_data",
+      "Name": "ghost_vol",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-11-15T07:00:00Z",
+      "Driver": "local",
+      "Labels": null,
+      "Mountpoint": "/var/lib/docker/volumes/reports_vol/_data",
+      "Name": "reports_vol",
+      "Options": null,
+      "Scope": "local"
+    },
+    {
+      "CreatedAt": "2026-11-16T07:00:00Z",
+      "Driver": "local",
+      "Labels": {
+        "note": "<script>alert(1)</script>\u001b[31mred",
+        "owner.path": "/home/alice/secret-project"
+      },
+      "Mountpoint": "/var/lib/docker/volumes/odd_labels/_data",
+      "Name": "odd_labels",
+      "Options": null,
+      "Scope": "local"
+    }
+  ],
+  "Warnings": null
+}

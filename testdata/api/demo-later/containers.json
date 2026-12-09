@@ -1,0 +1,87 @@
+[
+  {
+    "Id": "c0ffee11a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/shop-db-1"],
+    "Image": "postgres:17",
+    "Command": "docker-entrypoint.sh postgres --password=not-collected",
+    "Created": 1764000000,
+    "Labels": {"com.docker.compose.project": "shop", "com.docker.compose.service": "db", "secret.label": "not-collected"},
+    "State": "running",
+    "Status": "Up 3 days",
+    "Mounts": [
+      {"Type": "volume", "Name": "shop_db", "Source": "/var/lib/docker/volumes/shop_db/_data", "Destination": "/var/lib/postgresql/data", "Driver": "local", "Mode": "z", "RW": true, "Propagation": ""},
+      {"Type": "bind", "Source": "/home/alice/shop/init.sql", "Destination": "/docker-entrypoint-initdb.d/init.sql", "Mode": "ro", "RW": false, "Propagation": "rprivate"}
+    ]
+  },
+  {
+    "Id": "c0ffee02a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/shop-backup-1"],
+    "Image": "alpine:3.22",
+    "Created": 1764000100,
+    "Labels": {"com.docker.compose.project": "shop", "com.docker.compose.service": "backup"},
+    "State": "exited",
+    "Status": "Exited (0) 2 days ago",
+    "Mounts": [
+      {"Type": "volume", "Name": "shop_db", "Source": "/var/lib/docker/volumes/shop_db/_data", "Destination": "/backup", "Driver": "local", "Mode": "ro", "RW": false, "Propagation": ""}
+    ]
+  },
+  {
+    "Id": "c0ffee03a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/shop-web-1"],
+    "Image": "ghcr.io/example/shop-web:1.4",
+    "Created": 1764000200,
+    "Labels": {"com.docker.compose.project": "shop", "com.docker.compose.service": "web"},
+    "State": "running",
+    "Status": "Up 2 minutes",
+    "Mounts": [
+      {"Type": "volume", "Name": "shop_uploads", "Source": "/var/lib/docker/volumes/shop_uploads/_data", "Destination": "/app/uploads", "Driver": "local", "Mode": "z", "RW": true, "Propagation": ""},
+      {"Type": "tmpfs", "Source": "", "Destination": "/tmp", "Mode": "", "RW": true, "Propagation": ""}
+    ]
+  },
+  {
+    "Id": "c0ffee04a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/media-1"],
+    "Image": "jellyfin/jellyfin:10.11",
+    "Created": 1764000300,
+    "Labels": {},
+    "State": "running",
+    "Status": "Up 1 hour",
+    "Mounts": [
+      {"Type": "volume", "Name": "nfs_media", "Source": "/var/lib/docker/volumes/nfs_media/_data", "Destination": "/media", "Driver": "local", "Mode": "", "RW": true, "Propagation": ""}
+    ]
+  },
+  {
+    "Id": "c0ffee05a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/reporter"],
+    "Image": "busybox:1.37",
+    "Created": 1764000400,
+    "Labels": {},
+    "State": "running",
+    "Status": "Up 10 minutes",
+    "Mounts": [
+      {"Type": "bind", "Source": "/var/lib/docker/volumes/reports_vol/_data", "Destination": "/reports", "Mode": "", "RW": true, "Propagation": "rprivate"}
+    ]
+  },
+  {
+    "Id": "c0ffee06a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/volume-backup"],
+    "Image": "alpine:3.22",
+    "Created": 1764000500,
+    "Labels": {},
+    "State": "exited",
+    "Status": "Exited (0) 1 day ago",
+    "Mounts": [
+      {"Type": "bind", "Source": "/var/lib/docker/volumes", "Destination": "/source", "Mode": "ro", "RW": false, "Propagation": "rprivate"}
+    ]
+  },
+  {
+    "Id": "c0ffee07a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8",
+    "Names": ["/nginx-1"],
+    "Image": "nginx:1.29",
+    "Created": 1764000600,
+    "Labels": {},
+    "State": "running",
+    "Status": "Up 3 days",
+    "Mounts": []
+  }
+]
