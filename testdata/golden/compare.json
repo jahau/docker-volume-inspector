@@ -1,0 +1,130 @@
+{
+  "schema": "docker-volume-inspector/comparison",
+  "schemaVersion": 1,
+  "tool": {
+    "name": "docker-volume-inspector",
+    "version": "dev"
+  },
+  "old": {
+    "generatedAt": "2026-12-01T09:00:00Z",
+    "serverVersion": "29.1.3",
+    "volumes": 10,
+    "sizesRequested": true,
+    "hostPathsRedacted": true
+  },
+  "new": {
+    "generatedAt": "2026-12-01T09:00:00Z",
+    "serverVersion": "29.1.3",
+    "volumes": 10,
+    "sizesRequested": true,
+    "hostPathsRedacted": true
+  },
+  "added": [
+    {
+      "name": "shop_cache",
+      "driver": "local",
+      "category": "unreferenced",
+      "references": 0,
+      "size": {
+        "status": "available",
+        "bytes": 8192
+      }
+    }
+  ],
+  "removed": [
+    {
+      "name": "legacy_cache",
+      "driver": "local",
+      "category": "unreferenced",
+      "references": 0,
+      "size": {
+        "status": "available",
+        "bytes": 4096
+      }
+    }
+  ],
+  "changed": [
+    {
+      "name": "shop_db",
+      "fields": [
+        {
+          "field": "size",
+          "old": "52428800 bytes",
+          "new": "62914560 bytes"
+        }
+      ],
+      "referencesAdded": [],
+      "referencesRemoved": [],
+      "referencesChanged": [
+        {
+          "containerName": "shop-db-1",
+          "destination": "/var/lib/postgresql/data",
+          "kind": "volume-mount",
+          "fields": [
+            {
+              "field": "containerId",
+              "old": "c0ffee01a1b2",
+              "new": "c0ffee11a1b2"
+            }
+          ]
+        }
+      ],
+      "sizeDeltaBytes": 10485760
+    },
+    {
+      "name": "shop_uploads",
+      "fields": [
+        {
+          "field": "category",
+          "old": "stopped-only",
+          "new": "in-use"
+        }
+      ],
+      "referencesAdded": [],
+      "referencesRemoved": [],
+      "referencesChanged": [
+        {
+          "containerName": "shop-web-1",
+          "destination": "/app/uploads",
+          "kind": "volume-mount",
+          "fields": [
+            {
+              "field": "state",
+              "old": "exited",
+              "new": "running"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unchangedCount": 7,
+  "categoryCounts": [
+    {
+      "category": "in-use",
+      "old": 3,
+      "new": 4
+    },
+    {
+      "category": "stopped-only",
+      "old": 1,
+      "new": 0
+    },
+    {
+      "category": "unreferenced",
+      "old": 3,
+      "new": 3
+    },
+    {
+      "category": "anonymous-unreferenced",
+      "old": 2,
+      "new": 2
+    },
+    {
+      "category": "unknown",
+      "old": 1,
+      "new": 1
+    }
+  ],
+  "warnings": []
+}
