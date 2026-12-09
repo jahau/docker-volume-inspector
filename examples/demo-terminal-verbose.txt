@@ -1,0 +1,66 @@
+Docker volume report (docker-volume-inspector v0.0.0-20261209203825-db49577addd4, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.4.2, API 1.54, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       5 available (9.1 MiB known), 0 unavailable
+
+Summary 5 volumes; 4 of 4 containers mount volumes
+  in use (running container)               2
+  referenced only by stopped containers    1
+  unreferenced (named)                     1
+  unreferenced (anonymous)                 1
+  reference state unknown                  0
+  drivers: 5 local, 0 other (unsupported), 0 unknown
+
+Volumes
+  NAME            DRIVER  CATEGORY                SIZE      REFERENCED BY
+  0ddecd5077cb…   local   anonymous-unreferenced  0 B       -
+  demo_db         local   in-use                  8.0 MiB   demo-backup-1 (exited, ro) -> /backup
+                                                            demo-db-1 (running) -> /var/lib/data
+  demo_old_cache  local   unreferenced            64.0 KiB  -
+  demo_reports    local   in-use                  0 B       demo-reporter (running, bind mount of volume dir) -> /reports
+  demo_uploads    local   stopped-only            1.0 MiB   demo-web-1 (exited) -> /app/uploads
+
+Details
+  0ddecd5077cb091ae2d3b5609e26d507039746005379ad0d9381d1b33df58ce2
+    category: anonymous-unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    anonymous: yes (label com.docker.volume.anonymous)
+    created: 2026-12-09T20:39:15Z
+    before removing, verify:
+      - Anonymous volume (label com.docker.volume.anonymous), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  demo_db
+    category: in-use (mounted by 1 running container(s): demo-db-1)
+    created: 2026-12-09T20:39:15Z
+    before removing, verify:
+      - In use by running container(s) demo-db-1; Docker refuses to remove a volume that a container uses.
+      - Belongs to Compose project "demo" (volume "db"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  demo_old_cache
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-12-09T20:39:15Z
+    before removing, verify:
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  demo_reports
+    category: in-use (mounted by 1 running container(s): demo-reporter; Docker does not count bind mounts of the volume directory, so it may consider this volume unused)
+    created: 2026-12-09T20:39:15Z
+    before removing, verify:
+      - In use by running container(s) demo-reporter; Docker refuses to remove a volume that a container uses.
+      - Container(s) demo-reporter bind-mount this volume's directory. Docker does not count that as a reference, so `docker volume prune` could remove this volume while they use its data.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  demo_uploads
+    category: stopped-only (mounted only by 1 stopped container(s): demo-web-1; Docker still treats the volume as in use)
+    created: 2026-12-09T20:39:15Z
+    before removing, verify:
+      - Mounted by stopped container(s) demo-web-1; they need it if started again, and Docker refuses to remove the volume while they exist.
+      - Belongs to Compose project "demo" (volume "uploads"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check (listed per volume above).

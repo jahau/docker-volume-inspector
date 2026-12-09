@@ -1,0 +1,37 @@
+Docker volume report (docker-volume-inspector dev, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.1.3, API 1.52, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       not requested (--sizes asks the daemon to measure local volumes)
+
+Summary 10 volumes; 5 of 7 containers mount volumes
+  in use (running container)               3
+  referenced only by stopped containers    1
+  unreferenced (named)                     3
+  unreferenced (anonymous)                 2
+  reference state unknown                  1
+  drivers: 9 local, 1 other (unsupported), 0 unknown
+
+Volumes
+  NAME           DRIVER      CATEGORY                SIZE  REFERENCED BY
+  3f1c9a7e5b2d…  local       anonymous-unreferenced  -     -
+  a0b1c2d3e4f5…  local       anonymous-unreferenced  -     -
+  ghost_vol      local       unknown                 -     -
+  legacy_cache   local       unreferenced            -     -
+  nfs_media      local       in-use                  -     media-1 (running) -> /media
+  odd_labels     local       unreferenced            -     -
+  plugin_data    rexray/ebs  unreferenced            -     -
+  reports_vol    local       in-use                  -     reporter (running, bind mount of volume dir) -> /reports
+  shop_db        local       in-use                  -     shop-backup-1 (exited, ro) -> /backup
+                                                           shop-db-1 (running) -> /var/lib/postgresql/data
+  shop_uploads   local       stopped-only            -     shop-web-1 (exited) -> /app/uploads
+
+Unsupported or unknown drivers
+  plugin_data: driver rexray/ebs (unsupported): sizes and data location are not known to this tool
+
+Warnings
+  - container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check: --verbose or the JSON report lists them per volume.

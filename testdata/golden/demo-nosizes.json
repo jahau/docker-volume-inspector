@@ -1,0 +1,447 @@
+{
+  "schema": "docker-volume-inspector/report",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "tool": {
+    "name": "docker-volume-inspector",
+    "version": "dev"
+  },
+  "daemon": {
+    "serverVersion": "29.1.3",
+    "apiVersion": "1.52",
+    "os": "linux",
+    "arch": "amd64",
+    "endpoint": "unix"
+  },
+  "options": {
+    "sizesRequested": false,
+    "hostPathsRedacted": true
+  },
+  "summary": {
+    "volumes": 10,
+    "containersInspected": 7,
+    "containersWithVolumeMounts": 5,
+    "byCategory": {
+      "anonymous-unreferenced": 2,
+      "in-use": 3,
+      "stopped-only": 1,
+      "unknown": 1,
+      "unreferenced": 3
+    },
+    "byDriverSupport": {
+      "supported": 9,
+      "unknown": 0,
+      "unsupported": 1
+    },
+    "sizesAvailable": 0,
+    "sizesUnavailable": 0,
+    "knownSizeBytes": 0
+  },
+  "volumes": [
+    {
+      "name": "3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-20T10:00:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.volume.anonymous": ""
+      },
+      "options": {},
+      "anonymous": true,
+      "anonymousEvidence": "label com.docker.volume.anonymous",
+      "category": "anonymous-unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Anonymous volume (label com.docker.volume.anonymous), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2025-12-01T09:30:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {},
+      "anonymous": true,
+      "anonymousEvidence": "64-hex-digit generated name",
+      "category": "anonymous-unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Anonymous volume (64-hex-digit generated name), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "ghost_vol",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-30T23:59:59Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {},
+      "anonymous": false,
+      "category": "unknown",
+      "categoryReason": "no container on this daemon mounts this volume, but the daemon does not report it as dangling (it may be in use by a container being created or removed, a plugin or a Swarm task)",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Reference state is uncertain: no container on this daemon mounts this volume, but the daemon does not report it as dangling (it may be in use by a container being created or removed, a plugin or a Swarm task).",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "legacy_cache",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-06-30T12:00:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {},
+      "anonymous": false,
+      "category": "unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "nfs_media",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-10-10T10:10:10Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {
+        "device": "<redacted>",
+        "o": "<redacted>",
+        "type": "nfs"
+      },
+      "anonymous": false,
+      "category": "in-use",
+      "categoryReason": "mounted by 1 running container(s): media-1",
+      "references": [
+        {
+          "containerId": "c0ffee04a1b2",
+          "containerName": "media-1",
+          "state": "running",
+          "running": true,
+          "kind": "volume-mount",
+          "destination": "/media",
+          "readWrite": true
+        }
+      ],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "In use by running container(s) media-1; Docker refuses to remove a volume that a container uses.",
+        "Local volume with mount options (type=nfs): the data lives on the mounted device or share, not under Docker's data directory.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "odd_labels",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-16T07:00:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "note": "<script>alert(1)</script>\u001b[31mred",
+        "owner.path": "<redacted>"
+      },
+      "options": {},
+      "anonymous": false,
+      "category": "unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "plugin_data",
+      "driver": "rexray/ebs",
+      "driverSupport": "unsupported",
+      "scope": "local",
+      "createdAt": "2026-09-01T00:00:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {
+        "size": "<redacted>"
+      },
+      "anonymous": false,
+      "category": "unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Driver \"rexray/ebs\" may keep data on remote or shared storage; removing the volume can delete data that other hosts use.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "reports_vol",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-15T07:00:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {},
+      "options": {},
+      "anonymous": false,
+      "category": "in-use",
+      "categoryReason": "mounted by 1 running container(s): reporter; Docker does not count bind mounts of the volume directory, so it may consider this volume unused",
+      "references": [
+        {
+          "containerId": "c0ffee05a1b2",
+          "containerName": "reporter",
+          "state": "running",
+          "running": true,
+          "kind": "bind-into-volume-dir",
+          "destination": "/reports",
+          "readWrite": true
+        }
+      ],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "In use by running container(s) reporter; Docker refuses to remove a volume that a container uses.",
+        "Container(s) reporter bind-mount this volume's directory. Docker does not count that as a reference, so `docker volume prune` could remove this volume while they use its data.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "shop_db",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-02T08:15:00Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.compose.project": "shop",
+        "com.docker.compose.project.working_dir": "<redacted>",
+        "com.docker.compose.version": "2.40.3",
+        "com.docker.compose.volume": "db"
+      },
+      "options": {},
+      "anonymous": false,
+      "composeProject": "shop",
+      "category": "in-use",
+      "categoryReason": "mounted by 1 running container(s): shop-db-1",
+      "references": [
+        {
+          "containerId": "c0ffee02a1b2",
+          "containerName": "shop-backup-1",
+          "state": "exited",
+          "running": false,
+          "kind": "volume-mount",
+          "destination": "/backup",
+          "readWrite": false,
+          "composeProject": "shop",
+          "composeService": "backup"
+        },
+        {
+          "containerId": "c0ffee01a1b2",
+          "containerName": "shop-db-1",
+          "state": "running",
+          "running": true,
+          "kind": "volume-mount",
+          "destination": "/var/lib/postgresql/data",
+          "readWrite": true,
+          "composeProject": "shop",
+          "composeService": "db"
+        }
+      ],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "In use by running container(s) shop-db-1; Docker refuses to remove a volume that a container uses.",
+        "Belongs to Compose project \"shop\" (volume \"db\"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "shop_uploads",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-11-02T08:15:01Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.compose.project": "shop",
+        "com.docker.compose.version": "2.40.3",
+        "com.docker.compose.volume": "uploads"
+      },
+      "options": {},
+      "anonymous": false,
+      "composeProject": "shop",
+      "category": "stopped-only",
+      "categoryReason": "mounted only by 1 stopped container(s): shop-web-1; Docker still treats the volume as in use",
+      "references": [
+        {
+          "containerId": "c0ffee03a1b2",
+          "containerName": "shop-web-1",
+          "state": "exited",
+          "running": false,
+          "kind": "volume-mount",
+          "destination": "/app/uploads",
+          "readWrite": true,
+          "composeProject": "shop",
+          "composeService": "web"
+        }
+      ],
+      "size": {
+        "status": "not-requested",
+        "reason": "sizes were not requested (use --sizes)"
+      },
+      "humanReview": [
+        "Mounted by stopped container(s) shop-web-1; they need it if started again, and Docker refuses to remove the volume while they exist.",
+        "Belongs to Compose project \"shop\" (volume \"uploads\"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    }
+  ],
+  "containers": [
+    {
+      "id": "c0ffee04a1b2",
+      "name": "media-1",
+      "image": "jellyfin/jellyfin:10.11",
+      "state": "running",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "nfs_media",
+          "destination": "/media",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "id": "c0ffee05a1b2",
+      "name": "reporter",
+      "image": "busybox:1.37",
+      "state": "running",
+      "mounts": [
+        {
+          "type": "bind",
+          "volume": "reports_vol",
+          "source": "<redacted>",
+          "destination": "/reports",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "id": "c0ffee02a1b2",
+      "name": "shop-backup-1",
+      "image": "alpine:3.22",
+      "state": "exited",
+      "composeProject": "shop",
+      "composeService": "backup",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "shop_db",
+          "destination": "/backup",
+          "readWrite": false
+        }
+      ]
+    },
+    {
+      "id": "c0ffee01a1b2",
+      "name": "shop-db-1",
+      "image": "postgres:17",
+      "state": "running",
+      "composeProject": "shop",
+      "composeService": "db",
+      "mounts": [
+        {
+          "type": "bind",
+          "source": "<redacted>",
+          "destination": "/docker-entrypoint-initdb.d/init.sql",
+          "readWrite": false
+        },
+        {
+          "type": "volume",
+          "volume": "shop_db",
+          "destination": "/var/lib/postgresql/data",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "id": "c0ffee03a1b2",
+      "name": "shop-web-1",
+      "image": "ghcr.io/example/shop-web:1.4",
+      "state": "exited",
+      "composeProject": "shop",
+      "composeService": "web",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "shop_uploads",
+          "destination": "/app/uploads",
+          "readWrite": true
+        },
+        {
+          "type": "tmpfs",
+          "destination": "/tmp",
+          "readWrite": true
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference"
+  ],
+  "notice": "This report never marks a volume as safe to delete. \"unreferenced\" only means that no container on this daemon references the volume. Before removing a volume, verify the checks listed under humanReview (backups, Compose projects, use outside Docker)."
+}

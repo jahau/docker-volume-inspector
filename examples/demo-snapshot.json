@@ -1,0 +1,289 @@
+{
+  "schema": "docker-volume-inspector/report",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "tool": {
+    "name": "docker-volume-inspector",
+    "version": "v0.0.0-20261209203825-db49577addd4"
+  },
+  "daemon": {
+    "serverVersion": "29.4.2",
+    "apiVersion": "1.54",
+    "os": "linux",
+    "arch": "amd64",
+    "endpoint": "unix"
+  },
+  "options": {
+    "sizesRequested": true,
+    "hostPathsRedacted": true
+  },
+  "summary": {
+    "volumes": 5,
+    "containersInspected": 4,
+    "containersWithVolumeMounts": 4,
+    "byCategory": {
+      "anonymous-unreferenced": 1,
+      "in-use": 2,
+      "stopped-only": 1,
+      "unknown": 0,
+      "unreferenced": 1
+    },
+    "byDriverSupport": {
+      "supported": 5,
+      "unknown": 0,
+      "unsupported": 0
+    },
+    "sizesAvailable": 5,
+    "sizesUnavailable": 0,
+    "knownSizeBytes": 9502720
+  },
+  "volumes": [
+    {
+      "name": "0ddecd5077cb091ae2d3b5609e26d507039746005379ad0d9381d1b33df58ce2",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-12-09T20:39:15Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.volume.anonymous": "",
+        "io.github.jahau.dvi.demo": "1"
+      },
+      "options": {},
+      "anonymous": true,
+      "anonymousEvidence": "label com.docker.volume.anonymous",
+      "category": "anonymous-unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "available",
+        "bytes": 0
+      },
+      "humanReview": [
+        "Anonymous volume (label com.docker.volume.anonymous), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "demo_db",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-12-09T20:39:15Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.compose.project": "demo",
+        "com.docker.compose.volume": "db",
+        "io.github.jahau.dvi.demo": "1"
+      },
+      "options": {},
+      "anonymous": false,
+      "composeProject": "demo",
+      "category": "in-use",
+      "categoryReason": "mounted by 1 running container(s): demo-db-1",
+      "references": [
+        {
+          "containerId": "20a7b2f4f8fd",
+          "containerName": "demo-backup-1",
+          "state": "exited",
+          "running": false,
+          "kind": "volume-mount",
+          "destination": "/backup",
+          "readWrite": false,
+          "composeProject": "demo",
+          "composeService": "backup"
+        },
+        {
+          "containerId": "b4cfd0566334",
+          "containerName": "demo-db-1",
+          "state": "running",
+          "running": true,
+          "kind": "volume-mount",
+          "destination": "/var/lib/data",
+          "readWrite": true,
+          "composeProject": "demo",
+          "composeService": "db"
+        }
+      ],
+      "size": {
+        "status": "available",
+        "bytes": 8388608
+      },
+      "humanReview": [
+        "In use by running container(s) demo-db-1; Docker refuses to remove a volume that a container uses.",
+        "Belongs to Compose project \"demo\" (volume \"db\"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "demo_old_cache",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-12-09T20:39:15Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "io.github.jahau.dvi.demo": "1"
+      },
+      "options": {},
+      "anonymous": false,
+      "category": "unreferenced",
+      "categoryReason": "no container on this daemon mounts this volume; the daemon also reports it as dangling",
+      "references": [],
+      "size": {
+        "status": "available",
+        "bytes": 65536
+      },
+      "humanReview": [
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "demo_reports",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-12-09T20:39:15Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "io.github.jahau.dvi.demo": "1"
+      },
+      "options": {},
+      "anonymous": false,
+      "category": "in-use",
+      "categoryReason": "mounted by 1 running container(s): demo-reporter; Docker does not count bind mounts of the volume directory, so it may consider this volume unused",
+      "references": [
+        {
+          "containerId": "6015dc015a1e",
+          "containerName": "demo-reporter",
+          "state": "running",
+          "running": true,
+          "kind": "bind-into-volume-dir",
+          "destination": "/reports",
+          "readWrite": true
+        }
+      ],
+      "size": {
+        "status": "available",
+        "bytes": 0
+      },
+      "humanReview": [
+        "In use by running container(s) demo-reporter; Docker refuses to remove a volume that a container uses.",
+        "Container(s) demo-reporter bind-mount this volume's directory. Docker does not count that as a reference, so `docker volume prune` could remove this volume while they use its data.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    },
+    {
+      "name": "demo_uploads",
+      "driver": "local",
+      "driverSupport": "supported",
+      "scope": "local",
+      "createdAt": "2026-12-09T20:39:15Z",
+      "mountpoint": "<redacted>",
+      "labels": {
+        "com.docker.compose.project": "demo",
+        "com.docker.compose.volume": "uploads",
+        "io.github.jahau.dvi.demo": "1"
+      },
+      "options": {},
+      "anonymous": false,
+      "composeProject": "demo",
+      "category": "stopped-only",
+      "categoryReason": "mounted only by 1 stopped container(s): demo-web-1; Docker still treats the volume as in use",
+      "references": [
+        {
+          "containerId": "8b86c3878395",
+          "containerName": "demo-web-1",
+          "state": "exited",
+          "running": false,
+          "kind": "volume-mount",
+          "destination": "/app/uploads",
+          "readWrite": true,
+          "composeProject": "demo",
+          "composeService": "web"
+        }
+      ],
+      "size": {
+        "status": "available",
+        "bytes": 1048576
+      },
+      "humanReview": [
+        "Mounted by stopped container(s) demo-web-1; they need it if started again, and Docker refuses to remove the volume while they exist.",
+        "Belongs to Compose project \"demo\" (volume \"uploads\"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.",
+        "Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.",
+        "Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents."
+      ]
+    }
+  ],
+  "containers": [
+    {
+      "id": "20a7b2f4f8fd",
+      "name": "demo-backup-1",
+      "image": "busybox:1.37",
+      "state": "exited",
+      "composeProject": "demo",
+      "composeService": "backup",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "demo_db",
+          "destination": "/backup",
+          "readWrite": false
+        }
+      ]
+    },
+    {
+      "id": "b4cfd0566334",
+      "name": "demo-db-1",
+      "image": "busybox:1.37",
+      "state": "running",
+      "composeProject": "demo",
+      "composeService": "db",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "demo_db",
+          "destination": "/var/lib/data",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "id": "6015dc015a1e",
+      "name": "demo-reporter",
+      "image": "busybox:1.37",
+      "state": "running",
+      "mounts": [
+        {
+          "type": "bind",
+          "volume": "demo_reports",
+          "source": "<redacted>",
+          "destination": "/reports",
+          "readWrite": true
+        }
+      ]
+    },
+    {
+      "id": "8b86c3878395",
+      "name": "demo-web-1",
+      "image": "busybox:1.37",
+      "state": "exited",
+      "composeProject": "demo",
+      "composeService": "web",
+      "mounts": [
+        {
+          "type": "volume",
+          "volume": "demo_uploads",
+          "destination": "/app/uploads",
+          "readWrite": true
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "notice": "This report never marks a volume as safe to delete. \"unreferenced\" only means that no container on this daemon references the volume. Before removing a volume, verify the checks listed under humanReview (backups, Compose projects, use outside Docker)."
+}
