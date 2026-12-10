@@ -64,7 +64,7 @@ or tooling dependencies of the modules above and are not compiled into the binar
 binary under `third_party/<module path>/` in each archive. The script fails if a linked module has
 no licence file. This satisfies the redistribution conditions of Apache-2.0, MIT and BSD-3-Clause.
 
-No release is published as part of this change.
+The GitHub release archives (from v0.1.0 on) are built with this script.
 
 ## CI-only tools (not distributed)
 

@@ -48,6 +48,42 @@ and after a cleanup or a Compose migration.
 
 ## Install
 
+Prebuilt binaries are on the [releases page](https://github.com/jahau/docker-volume-inspector/releases).
+Each release has one archive per platform and a `SHA256SUMS` file. For v0.1.0:
+
+| Platform | Archive |
+| --- | --- |
+| Linux x86-64 | `docker-volume-inspector_0.1.0_linux_amd64.tar.gz` |
+| Linux ARM64 | `docker-volume-inspector_0.1.0_linux_arm64.tar.gz` |
+| macOS Intel | `docker-volume-inspector_0.1.0_darwin_amd64.tar.gz` |
+| macOS Apple silicon | `docker-volume-inspector_0.1.0_darwin_arm64.tar.gz` |
+| Windows x86-64 | `docker-volume-inspector_0.1.0_windows_amd64.zip` |
+| Windows ARM64 | `docker-volume-inspector_0.1.0_windows_arm64.zip` |
+
+Download the archive for your platform and `SHA256SUMS`, check the checksum, unpack, and put
+the binary on your `PATH`. For example, on Linux x86-64:
+
+```sh
+v=0.1.0
+base=https://github.com/jahau/docker-volume-inspector/releases/download/v$v
+curl -fsSLO "$base/docker-volume-inspector_${v}_linux_amd64.tar.gz"
+curl -fsSLO "$base/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+tar -xzf "docker-volume-inspector_${v}_linux_amd64.tar.gz"
+./docker-volume-inspector_${v}_linux_amd64/docker-volume-inspector version
+```
+
+On macOS check with
+`grep docker-volume-inspector_0.1.0_darwin_arm64.tar.gz SHA256SUMS | shasum -a 256 --check`
+(or `_darwin_amd64`); on Windows compare the output
+of `Get-FileHash docker-volume-inspector_0.1.0_windows_amd64.zip` (PowerShell) with the line in
+`SHA256SUMS`. Each archive holds one directory, named like the archive, with the binary
+(`docker-volume-inspector`, or `docker-volume-inspector.exe` on Windows), `LICENSE`, `README.md`,
+`CHANGELOG.md`, `SECURITY.md`, the Go licence (`LICENSE-Go`) and the licence and NOTICE files of
+every third-party module compiled in (`third_party/`). The binaries are not code-signed; macOS
+may block a binary downloaded with a browser until you remove the quarantine attribute
+(`xattr -d com.apple.quarantine docker-volume-inspector`).
+
 With Go 1.26 or newer:
 
 ```sh
@@ -61,9 +97,9 @@ Or build from a checkout:
 go build -trimpath ./cmd/docker-volume-inspector
 ```
 
-No release has been published yet. Release archives are reproducible: building a commit with
-`scripts/build-release.sh <version>` and the toolchain pinned in `go.mod` (go1.27.4) gives
-byte-identical archives, which CI checks.
+Release archives are reproducible: building a commit with `scripts/build-release.sh <version>`
+and the toolchain pinned in `go.mod` (go1.27.4) gives byte-identical archives, which CI checks.
+You can rebuild a release from its tag and compare the result with the published `SHA256SUMS`.
 
 ## Usage
 
