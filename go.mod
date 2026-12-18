@@ -2,7 +2,7 @@ module github.com/jahau/docker-volume-inspector
 
 go 1.26.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/containerd/errdefs v1.0.0

@@ -22,7 +22,7 @@ CI fails if a linked module is missing from this table (`lint` job).
 
 | Module | Version | License | Notes |
 | --- | --- | --- | --- |
-| Go standard library | go1.27.4 | BSD-3-Clause | |
+| Go standard library | go1.27.5 | BSD-3-Clause | |
 | `github.com/moby/moby/client@v0.6.3` | v0.6.3 | Apache-2.0 | Docker Engine API client |
 | `github.com/moby/moby/api@v1.57.0` | v1.57.0 | Apache-2.0 | API types |
 | `github.com/containerd/errdefs@v1.0.0` | v1.0.0 | Apache-2.0 | error classes (also used directly) |
