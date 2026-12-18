@@ -1,0 +1,136 @@
+Docker volume report (docker-volume-inspector dev, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.1.3, API 1.52, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       6 available (53.0 MiB known), 4 unavailable
+
+Summary 10 volumes; 5 of 7 containers mount volumes
+  in use (running container)               3
+  referenced only by stopped containers    1
+  unreferenced (named)                     3
+  unreferenced (anonymous)                 2
+  reference state unknown                  1
+  drivers: 9 local, 1 other (unsupported), 0 unknown
+
+Volumes
+  NAME           DRIVER      CATEGORY                SIZE         BACKUP    REFERENCED BY
+  3f1c9a7e5b2d…  local       anonymous-unreferenced  0 B          missing   -
+  a0b1c2d3e4f5…  local       anonymous-unreferenced  unavailable  missing   -
+  ghost_vol      local       unknown                 0 B          missing   -
+  legacy_cache   local       unreferenced            4.0 KiB      unknown   -
+  nfs_media      local       in-use                  unavailable  declared  media-1 (running) -> /media
+  odd_labels     local       unreferenced            unavailable  missing   -
+  plugin_data    rexray/ebs  unreferenced            unavailable  unknown   -
+  reports_vol    local       in-use                  2.0 MiB      unknown   reporter (running, bind mount of volume dir) -> /reports
+  shop_db        local       in-use                  50.0 MiB     declared  shop-backup-1 (exited, ro) -> /backup
+                                                                            shop-db-1 (running) -> /var/lib/postgresql/data
+  shop_uploads   local       stopped-only            1.0 MiB      declared  shop-web-1 (exited) -> /app/uploads
+
+Unavailable sizes
+  a0b1c2d3e4f5…: the daemon did not compute a size (reported -1)
+  nfs_media: local volume with mount options (type=nfs): the daemon measures only the local mount point, not the backing storage
+  odd_labels: not included in the daemon's disk-usage response (created or removed during the scan?)
+  plugin_data: driver "rexray/ebs" is not supported: the daemon reports sizes only for the local driver
+
+Unsupported or unknown drivers
+  plugin_data: driver rexray/ebs (unsupported): sizes and data location are not known to this tool
+
+Backup coverage (declared by the manifest, not verified)
+  Manifest    8 entries (schema version 1); stale after 14d; ages measured from 2026-12-01T09:00:00Z
+  Volumes     3 declared, 0 stale, 4 missing, 3 unknown
+  3f1c9a7e5b2d…  missing   no manifest entry names this volume
+  a0b1c2d3e4f5…  missing   no manifest entry names this volume
+  ghost_vol      missing   no manifest entry names this volume
+  legacy_cache   unknown   the manifest entry has no lastBackupAt
+  nfs_media      declared  last 2026-11-20T03:00:00Z: last declared backup is 11d 6h old, within the 14d limit
+  odd_labels     missing   no manifest entry names this volume
+  plugin_data    unknown   last 2026-11-30T23:00:00Z: the manifest declares status "failed" for the last backup
+  reports_vol    unknown   2 manifest entries name this volume; merge them into one
+  shop_db        declared  last 2026-12-01T02:00:00Z: last declared backup is 7h old, within the 14d limit
+  shop_uploads   declared  last 2026-12-01T02:05:00Z: last declared backup is 6h 55m old, within the 14d limit
+  Manifest entries for volumes not in this report (1): old_volume
+  A manifest entry does not prove that a backup exists, is complete or can be restored;
+  only a restore test shows that. Backups and volume contents are never read.
+
+Details
+  3f1c9a7e5b2d4c6a8e0f1b3d5c7a9e2f4b6d8c0a1e3f5b7d9c2a4e6f8b0d1c3e
+    category: anonymous-unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    anonymous: yes (label com.docker.volume.anonymous)
+    created: 2026-11-20T10:00:00Z
+    before removing, verify:
+      - Anonymous volume (label com.docker.volume.anonymous), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1
+    category: anonymous-unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    anonymous: yes (64-hex-digit generated name)
+    created: 2025-12-01T09:30:00Z
+    before removing, verify:
+      - Anonymous volume (64-hex-digit generated name), usually created by an image VOLUME instruction or `-v /path`. It can still hold data, for example a database directory.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  ghost_vol
+    category: unknown (no container on this daemon mounts this volume, but the daemon does not report it as dangling (it may be in use by a container being created or removed, a plugin or a Swarm task))
+    created: 2026-11-30T23:59:59Z
+    before removing, verify:
+      - Reference state is uncertain: no container on this daemon mounts this volume, but the daemon does not report it as dangling (it may be in use by a container being created or removed, a plugin or a Swarm task).
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  legacy_cache
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-06-30T12:00:00Z
+    before removing, verify:
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  nfs_media
+    category: in-use (mounted by 1 running container(s): media-1)
+    created: 2026-10-10T10:10:10Z
+    before removing, verify:
+      - In use by running container(s) media-1; Docker refuses to remove a volume that a container uses.
+      - Local volume with mount options (type=nfs): the data lives on the mounted device or share, not under Docker's data directory.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  odd_labels
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-11-16T07:00:00Z
+    before removing, verify:
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  plugin_data
+    category: unreferenced (no container on this daemon mounts this volume; the daemon also reports it as dangling)
+    created: 2026-09-01T00:00:00Z
+    before removing, verify:
+      - Driver "rexray/ebs" may keep data on remote or shared storage; removing the volume can delete data that other hosts use.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  reports_vol
+    category: in-use (mounted by 1 running container(s): reporter; Docker does not count bind mounts of the volume directory, so it may consider this volume unused)
+    created: 2026-11-15T07:00:00Z
+    before removing, verify:
+      - In use by running container(s) reporter; Docker refuses to remove a volume that a container uses.
+      - Container(s) reporter bind-mount this volume's directory. Docker does not count that as a reference, so `docker volume prune` could remove this volume while they use its data.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  shop_db
+    category: in-use (mounted by 1 running container(s): shop-db-1)
+    created: 2026-11-02T08:15:00Z
+    before removing, verify:
+      - In use by running container(s) shop-db-1; Docker refuses to remove a volume that a container uses.
+      - Belongs to Compose project "shop" (volume "db"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+  shop_uploads
+    category: stopped-only (mounted only by 1 stopped container(s): shop-web-1; Docker still treats the volume as in use)
+    created: 2026-11-02T08:15:01Z
+    before removing, verify:
+      - Mounted by stopped container(s) shop-web-1; they need it if started again, and Docker refuses to remove the volume while they exist.
+      - Belongs to Compose project "shop" (volume "uploads"). `docker compose up` for that project reuses it, and `docker compose down` keeps it on purpose; check the project before removing it.
+      - Use outside this daemon's containers (host processes, backup jobs, other tools reading the volume directory) is invisible to Docker and to this tool.
+      - Whether the data is still needed or backed up cannot be known from Docker metadata; this tool never reads volume contents.
+
+Warnings
+  - container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check (listed per volume above).

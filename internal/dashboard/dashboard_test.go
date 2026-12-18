@@ -6,10 +6,12 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/jahau/docker-volume-inspector/internal/backup"
 	"github.com/jahau/docker-volume-inspector/internal/dashboard"
 	"github.com/jahau/docker-volume-inspector/internal/fixture"
 	"github.com/jahau/docker-volume-inspector/internal/inspect"
@@ -112,6 +114,69 @@ func TestPageAndHeaders(t *testing.T) {
 	}
 	if do(h, "HEAD", "/", "127.0.0.1:7391").Code != 200 {
 		t.Error("HEAD refused")
+	}
+}
+
+func TestBackupCoverage(t *testing.T) {
+	rep := demoReport(t)
+	h := newHandler(t, func(context.Context) (*model.Report, error) { return rep, nil })
+	plain := do(h, "GET", "/", "127.0.0.1:7391").Body.String()
+	if strings.Contains(plain, "Backup") {
+		t.Error("backup column without a manifest")
+	}
+
+	f, err := os.Open("../../examples/backup-manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	m, err := backup.ParseManifest(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cov, err := backup.Evaluate(rep, m, 48*time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withCov := *rep
+	withCov.BackupCoverage = cov
+	// A hostile volume name in the manifest is escaped like any other value.
+	cov.UnmatchedEntries[0].Volume = `<script>x</script>`
+	h = newHandler(t, func(context.Context) (*model.Report, error) { return &withCov, nil })
+	rec := do(h, "GET", "/", "127.0.0.1:7391")
+	body := rec.Body.String()
+	if rec.Code != 200 {
+		t.Fatalf("status %d", rec.Code)
+	}
+	for _, want := range []string{
+		"<th>Backup</th>",
+		"declared by the manifest, not verified",
+		"stale after 2d",
+		`class="badge v-stale"`,
+		"2 declared", "1 stale", "4 missing", "3 unknown",
+		"does not prove that a backup exists",
+		"&lt;script&gt;x&lt;/script&gt;",
+		"Backup (unknown, declared, not verified): 2 manifest entries name this volume",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if strings.Contains(body, "<script>") {
+		t.Error("unescaped manifest value")
+	}
+	r := do(h, "GET", "/?category=stopped-only", "127.0.0.1:7391").Body.String()
+	if !strings.Contains(r, "shop_uploads") || !strings.Contains(r, `class="badge v-declared"`) {
+		t.Error("filtered page lacks coverage")
+	}
+	empty := do(h, "GET", "/?category=unknown", "127.0.0.1:7391")
+	if strings.Count(empty.Body.String(), "<td") < 1 {
+		t.Error("filtered page broken")
+	}
+	js := do(h, "GET", "/report.json", "127.0.0.1:7391")
+	got, err := model.DecodeReport(js.Body)
+	if err != nil || got.BackupCoverage == nil || got.BackupCoverage.Summary["stale"] != 1 {
+		t.Errorf("report.json coverage: %v %+v", err, got)
 	}
 }
 

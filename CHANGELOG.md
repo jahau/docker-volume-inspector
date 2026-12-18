@@ -7,6 +7,24 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Backup coverage reporting (`--backup-manifest FILE` for `scan`, `show` and `serve`): compares
+  the discovered volumes with a user-supplied, versioned JSON manifest
+  (`docker-volume-inspector/backup-manifest`, schema version 1) and classifies each volume as
+  `declared`, `stale` (older than `--backup-max-age`, default `48h`), `missing` or `unknown`
+  (duplicate entries, no backup time, `partial`/`failed` status, or a time after the report).
+  Manifest entries for volumes not in the report are listed separately.
+- Terminal report: a `BACKUP` column and a "Backup coverage" section; dashboard: a column and a
+  summary; JSON report: an optional `backupCoverage` object. All of them state that coverage is
+  declared by the manifest and does not prove that a backup exists or can be restored.
+- Example manifest `examples/backup-manifest.json`.
+
+### Unchanged
+
+- Without `--backup-manifest`, every report format is byte-identical to before. The tool still
+  only reads: the manifest file is read, nothing else about backups is touched.
+
 ## [0.1.0] - 2026-12-10
 
 First release.
