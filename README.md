@@ -98,7 +98,7 @@ go build -trimpath ./cmd/docker-volume-inspector
 ```
 
 Release archives are reproducible: building a commit with `scripts/build-release.sh <version>`
-and the toolchain pinned in `go.mod` (go1.27.4) gives byte-identical archives, which CI checks.
+and the toolchain pinned in `go.mod` (go1.27.5) gives byte-identical archives, which CI checks.
 You can rebuild a release from its tag and compare the result with the published `SHA256SUMS`.
 
 ## Usage
@@ -124,10 +124,13 @@ docker-volume-inspector version
 | `--verbose` | Show the reason for each category and the checks to make before removing a volume. |
 | `--no-color` / `--color` | Disable / force ANSI colors. `NO_COLOR` is honoured. |
 | `--quiet` | No terminal report (with `--json FILE`). |
+| `--backup-manifest FILE` | Compare the volumes with a backup manifest; see [Backup coverage](#backup-coverage). Also for `show` and `serve`. |
+| `--backup-max-age AGE` | Declared backups older than this are `stale` (default `48h`; a Go duration such as `36h`, or days such as `7d`). |
 
 Exit status: `0` success, `1` file or snapshot error, `2` usage error, `3` Docker unreachable,
-permission denied or unsupported API version. Unused volumes and snapshot differences do not
-change the exit status.
+permission denied or unsupported API version. Unused volumes, snapshot differences and backup
+coverage do not change the exit status. An unreadable or invalid backup manifest is a file error
+(`1`) and is reported before Docker is contacted.
 
 ### Categories
 
@@ -157,6 +160,64 @@ changed (a Compose container recreated under the same name shows as a new contai
 a removal plus an addition), and size changes where both sizes are known.
 [docs/json-format.md](docs/json-format.md) describes both JSON documents.
 
+### Backup coverage
+
+Docker does not know whether a volume is backed up. If your backup job (or you) can write down
+which volumes it backs up and when, the tool compares that list with the volumes it finds:
+
+```sh
+docker-volume-inspector --backup-manifest backups.json --backup-max-age 36h
+docker-volume-inspector show --backup-manifest backups.json before.json   # an older snapshot
+docker-volume-inspector serve --backup-manifest backups.json             # dashboard column
+```
+
+The manifest is a small, versioned JSON file
+([example](examples/backup-manifest.json)):
+
+```json
+{
+  "schema": "docker-volume-inspector/backup-manifest",
+  "schemaVersion": 1,
+  "entries": [
+    { "volume": "shop_db", "lastBackupAt": "2026-12-01T02:00:00Z", "status": "ok" },
+    { "volume": "shop_uploads", "lastBackupAt": "2026-12-01T02:05:00Z" }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `volume` | Volume name, matched exactly (case-sensitive) against the daemon's volume names. Required. |
+| `lastBackupAt` | When the last backup finished, RFC 3339 (any offset; reported in UTC). Optional. |
+| `status` | `ok` (the default when absent), `partial` or `failed`. Optional. |
+
+Unknown fields, a wrong `schema`, an unsupported `schemaVersion`, invalid times or statuses, empty
+or over-long volume names, more than 100,000 entries or a file over 16 MiB are rejected with the
+entry number and field.
+
+Every volume gets one coverage class:
+
+| Coverage | When |
+| --- | --- |
+| `declared` | Exactly one entry, status `ok` or absent, and `lastBackupAt` no older than `--backup-max-age`. |
+| `stale` | Exactly one entry, status `ok` or absent, and `lastBackupAt` older than `--backup-max-age`. |
+| `missing` | No entry names the volume. |
+| `unknown` | The manifest gives no clear answer: several entries for the same volume, no `lastBackupAt`, a status of `partial` or `failed`, or a `lastBackupAt` later than the report time. The reason says which. |
+
+Ages are measured from the report's `generatedAt` (`--timestamp`, `SOURCE_DATE_EPOCH` or now), so
+results are reproducible and `show` judges an old snapshot by its own time. Entries for volumes
+that are not in the report are listed separately; they may belong to another daemon or a volume
+that was removed. The terminal report adds a `BACKUP` column and a "Backup coverage" section that
+lists every volume that is not `declared` (`--verbose` lists all); the dashboard adds a column and
+a summary; the JSON report adds a `backupCoverage` object
+([docs/json-format.md](docs/json-format.md#backup-coverage)). Without `--backup-manifest` every
+report is exactly as before.
+
+`declared` means only that the manifest says a backup was made. **It does not show that the
+backup exists, is complete, is readable or can be restored**: only a restore test shows that. The
+tool reads nothing but the manifest file: it never starts backup jobs, mounts volumes, reads
+volume contents or inspects backups. The manifest path is not recorded in the report.
+
 ### Dashboard (optional)
 
 ```sh
@@ -183,6 +244,7 @@ cd docker-volume-inspector
 go run ./cmd/docker-volume-inspector show testdata/golden/demo.json --verbose
 go run ./cmd/docker-volume-inspector compare testdata/golden/demo.json testdata/golden/demo-later.json
 go run ./cmd/docker-volume-inspector serve --input testdata/golden/demo.json
+go run ./cmd/docker-volume-inspector show testdata/golden/demo.json --backup-manifest examples/backup-manifest.json
 ```
 
 The fixture covers every category, an NFS-backed `local` volume, a plugin driver, a size the

@@ -110,6 +110,71 @@ type Report struct {
 	Containers    []Container `json:"containers"`
 	Warnings      []string    `json:"warnings"`
 	Notice        string      `json:"notice"`
+	// BackupCoverage is set only when a backup manifest was given
+	// (--backup-manifest); reports without one are unchanged.
+	BackupCoverage *BackupCoverage `json:"backupCoverage,omitempty"`
+}
+
+// BackupManifestSchema identifies a user-supplied backup manifest.
+const BackupManifestSchema = "docker-volume-inspector/backup-manifest"
+
+// Backup coverage classes. They describe what a manifest declares, never
+// whether a backup exists or can be restored.
+const (
+	// CoverageDeclared: exactly one manifest entry, status absent or "ok",
+	// with a backup time within the maximum age.
+	CoverageDeclared = "declared"
+	// CoverageStale: the entry's backup time is older than the maximum age.
+	CoverageStale = "stale"
+	// CoverageMissing: no manifest entry names the volume.
+	CoverageMissing = "missing"
+	// CoverageUnknown: the manifest does not allow a clear answer (several
+	// entries, no backup time, a time after the report, or a status other
+	// than "ok"); see Reason.
+	CoverageUnknown = "unknown"
+)
+
+// CoverageClasses lists the coverage classes in report order.
+var CoverageClasses = []string{CoverageDeclared, CoverageStale, CoverageMissing, CoverageUnknown}
+
+// BackupNotice is included with every coverage result.
+const BackupNotice = "Backup coverage is declared by a user-supplied manifest. A manifest entry " +
+	"does not prove that a backup exists, is complete or can be restored; only a restore test shows that. " +
+	"This tool never reads backups or volume contents."
+
+// BackupCoverage compares the report's volumes with a backup manifest.
+type BackupCoverage struct {
+	ManifestSchemaVersion int `json:"manifestSchemaVersion"`
+	ManifestEntries       int `json:"manifestEntries"`
+	// ReferenceTime is the time ages are measured from: the report's
+	// generatedAt, so results are reproducible.
+	ReferenceTime    string           `json:"referenceTime"`
+	MaxAgeSeconds    int64            `json:"maxAgeSeconds"`
+	Summary          map[string]int   `json:"summary"`
+	Volumes          []VolumeCoverage `json:"volumes"`
+	UnmatchedEntries []ManifestEntry  `json:"unmatchedEntries"`
+	Notice           string           `json:"notice"`
+}
+
+// VolumeCoverage is the coverage class of one volume.
+type VolumeCoverage struct {
+	Name     string `json:"name"`
+	Coverage string `json:"coverage"`
+	Reason   string `json:"reason"`
+	// ManifestEntries is the number of manifest entries naming the volume.
+	ManifestEntries int    `json:"manifestEntries"`
+	LastBackupAt    string `json:"lastBackupAt,omitempty"`
+	// AgeSeconds is set when the volume has exactly one entry with a backup
+	// time not after the reference time.
+	AgeSeconds *int64 `json:"ageSeconds,omitempty"`
+	Status     string `json:"status,omitempty"`
+}
+
+// ManifestEntry is one entry of a backup manifest.
+type ManifestEntry struct {
+	Volume       string `json:"volume"`
+	LastBackupAt string `json:"lastBackupAt,omitempty"`
+	Status       string `json:"status,omitempty"`
 }
 
 // Tool identifies the program that wrote a document.

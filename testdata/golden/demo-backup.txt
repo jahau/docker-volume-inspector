@@ -1,0 +1,58 @@
+Docker volume report (docker-volume-inspector dev, generated 2026-12-01T09:00:00Z)
+  Daemon      Docker Engine 29.1.3, API 1.52, linux/amd64 via unix
+  Access      read-only: list and inspect requests only; volume contents are never read
+  Host paths  redacted (--show-host-paths to show them)
+  Sizes       6 available (53.0 MiB known), 4 unavailable
+
+Summary 10 volumes; 5 of 7 containers mount volumes
+  in use (running container)               3
+  referenced only by stopped containers    1
+  unreferenced (named)                     3
+  unreferenced (anonymous)                 2
+  reference state unknown                  1
+  drivers: 9 local, 1 other (unsupported), 0 unknown
+
+Volumes
+  NAME           DRIVER      CATEGORY                SIZE         BACKUP    REFERENCED BY
+  3f1c9a7e5b2d…  local       anonymous-unreferenced  0 B          missing   -
+  a0b1c2d3e4f5…  local       anonymous-unreferenced  unavailable  missing   -
+  ghost_vol      local       unknown                 0 B          missing   -
+  legacy_cache   local       unreferenced            4.0 KiB      unknown   -
+  nfs_media      local       in-use                  unavailable  stale     media-1 (running) -> /media
+  odd_labels     local       unreferenced            unavailable  missing   -
+  plugin_data    rexray/ebs  unreferenced            unavailable  unknown   -
+  reports_vol    local       in-use                  2.0 MiB      unknown   reporter (running, bind mount of volume dir) -> /reports
+  shop_db        local       in-use                  50.0 MiB     declared  shop-backup-1 (exited, ro) -> /backup
+                                                                            shop-db-1 (running) -> /var/lib/postgresql/data
+  shop_uploads   local       stopped-only            1.0 MiB      declared  shop-web-1 (exited) -> /app/uploads
+
+Unavailable sizes
+  a0b1c2d3e4f5…: the daemon did not compute a size (reported -1)
+  nfs_media: local volume with mount options (type=nfs): the daemon measures only the local mount point, not the backing storage
+  odd_labels: not included in the daemon's disk-usage response (created or removed during the scan?)
+  plugin_data: driver "rexray/ebs" is not supported: the daemon reports sizes only for the local driver
+
+Unsupported or unknown drivers
+  plugin_data: driver rexray/ebs (unsupported): sizes and data location are not known to this tool
+
+Backup coverage (declared by the manifest, not verified)
+  Manifest    8 entries (schema version 1); stale after 2d; ages measured from 2026-12-01T09:00:00Z
+  Volumes     2 declared, 1 stale, 4 missing, 3 unknown
+  3f1c9a7e5b2d…  missing  no manifest entry names this volume
+  a0b1c2d3e4f5…  missing  no manifest entry names this volume
+  ghost_vol      missing  no manifest entry names this volume
+  legacy_cache   unknown  the manifest entry has no lastBackupAt
+  nfs_media      stale    last 2026-11-20T03:00:00Z: last declared backup is 11d 6h old, more than the 2d limit
+  odd_labels     missing  no manifest entry names this volume
+  plugin_data    unknown  last 2026-11-30T23:00:00Z: the manifest declares status "failed" for the last backup
+  reports_vol    unknown  2 manifest entries name this volume; merge them into one
+  Manifest entries for volumes not in this report (1): old_volume
+  A manifest entry does not prove that a backup exists, is complete or can be restored;
+  only a restore test shows that. Backups and volume contents are never read.
+
+Warnings
+  - container volume-backup bind-mounts a host directory at /source that contains the data directories of 9 volume(s) (for example a backup container); this access is not counted as a reference
+
+Not a deletion list. "unreferenced" means no container on this daemon references
+the volume, not that it is safe to delete. Backups, Compose projects and use outside Docker
+need a human check: --verbose or the JSON report lists them per volume.

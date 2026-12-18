@@ -6,8 +6,10 @@ import (
 	"io"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
+	"github.com/jahau/docker-volume-inspector/internal/backup"
 	"github.com/jahau/docker-volume-inspector/internal/model"
 )
 
@@ -51,6 +53,19 @@ func CategoryColor(c string) string {
 	case model.CategoryAnonymousUnreferenced:
 		return ansiMag
 	case model.CategoryUnknown:
+		return ansiRed
+	}
+	return ""
+}
+
+// CoverageColor returns the ANSI color used for a backup coverage class.
+func CoverageColor(c string) string {
+	switch c {
+	case model.CoverageDeclared:
+		return ansiGreen
+	case model.CoverageStale:
+		return ansiYellow
+	case model.CoverageMissing, model.CoverageUnknown:
 		return ansiRed
 	}
 	return ""
@@ -178,6 +193,7 @@ func Report(w io.Writer, r *model.Report, o TextOptions) error {
 		title = fmt.Sprintf("Volumes (category %s: %d of %d)", o.Category, len(rows), len(r.Volumes))
 	}
 	fmt.Fprintf(&b, "\n%s\n", p.c(ansiBold, title))
+	cov := coverageByName(r.BackupCoverage)
 	if len(rows) == 0 {
 		b.WriteString("  (none)\n")
 	} else {
@@ -189,8 +205,21 @@ func Report(w io.Writer, r *model.Report, o TextOptions) error {
 			wd[2] = max(wd[2], width(v.Category))
 			wd[3] = max(wd[3], width(sizeCell(v.Size)))
 		}
+		// The BACKUP column appears only with a backup manifest, so reports
+		// without one keep their layout.
+		backupCol, bw := "", 0
+		if cov != nil {
+			bw = width("BACKUP")
+			for _, c := range model.CoverageClasses {
+				bw = max(bw, width(c))
+			}
+			backupCol = pad("BACKUP", bw) + "  "
+		}
 		indent := 2 + wd[0] + 2 + wd[1] + 2 + wd[2] + 2 + wd[3] + 2
-		b.WriteString(p.c(ansiDim, fmt.Sprintf("  %s  %s  %s  %s  %s", pad(hdr[0], wd[0]), pad(hdr[1], wd[1]), pad(hdr[2], wd[2]), pad(hdr[3], wd[3]), hdr[4])) + "\n")
+		if cov != nil {
+			indent += bw + 2
+		}
+		b.WriteString(p.c(ansiDim, fmt.Sprintf("  %s  %s  %s  %s  %s%s", pad(hdr[0], wd[0]), pad(hdr[1], wd[1]), pad(hdr[2], wd[2]), pad(hdr[3], wd[3]), backupCol, hdr[4])) + "\n")
 		for _, v := range rows {
 			refs := refLines(v)
 			first := "-"
@@ -204,10 +233,18 @@ func Report(w io.Writer, r *model.Report, o TextOptions) error {
 			} else {
 				driver = pad(driver, wd[1])
 			}
-			fmt.Fprintf(&b, "  %s  %s  %s  %s  %s\n",
+			backupCell := ""
+			if cov != nil {
+				class := cov[v.Name].Coverage
+				if class == "" {
+					class = "-"
+				}
+				backupCell = p.c(CoverageColor(class), pad(class, bw)) + "  "
+			}
+			fmt.Fprintf(&b, "  %s  %s  %s  %s  %s%s\n",
 				pad(Safe(displayName(v.Name)), wd[0]), driver,
 				p.c(CategoryColor(v.Category), pad(v.Category, wd[2])),
-				pad(sizeCell(v.Size), wd[3]), first)
+				pad(sizeCell(v.Size), wd[3]), backupCell, first)
 			for _, l := range refs[min(1, len(refs)):] {
 				fmt.Fprintf(&b, "%s%s\n", strings.Repeat(" ", indent), l)
 			}
@@ -235,6 +272,10 @@ func Report(w io.Writer, r *model.Report, o TextOptions) error {
 	}
 	if len(unsup) > 0 {
 		fmt.Fprintf(&b, "\n%s\n%s\n", p.c(ansiBold, "Unsupported or unknown drivers"), strings.Join(unsup, "\n"))
+	}
+
+	if r.BackupCoverage != nil {
+		writeCoverage(&b, p, r.BackupCoverage, rows, o.Verbose)
 	}
 
 	if o.Verbose && len(rows) > 0 {
@@ -271,6 +312,66 @@ func Report(w io.Writer, r *model.Report, o TextOptions) error {
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func coverageByName(c *model.BackupCoverage) map[string]model.VolumeCoverage {
+	if c == nil {
+		return nil
+	}
+	m := make(map[string]model.VolumeCoverage, len(c.Volumes))
+	for _, v := range c.Volumes {
+		m[v.Name] = v
+	}
+	return m
+}
+
+// writeCoverage writes the backup coverage section: counts over all volumes,
+// then the listed volumes (rows) that are not "declared", or all of them with
+// verbose, and manifest entries for volumes the report does not contain.
+func writeCoverage(b *strings.Builder, p painter, c *model.BackupCoverage, rows []model.Volume, verbose bool) {
+	fmt.Fprintf(b, "\n%s\n", p.c(ansiBold, "Backup coverage (declared by the manifest, not verified)"))
+	fmt.Fprintf(b, "  Manifest    %d entries (schema version %d); stale after %s; ages measured from %s\n",
+		c.ManifestEntries, c.ManifestSchemaVersion, backup.FormatAge(time.Duration(c.MaxAgeSeconds)*time.Second), Safe(c.ReferenceTime))
+	var counts []string
+	for _, class := range model.CoverageClasses {
+		s := fmt.Sprintf("%d %s", c.Summary[class], class)
+		if c.Summary[class] > 0 && class != model.CoverageDeclared {
+			s = p.c(CoverageColor(class), s)
+		}
+		counts = append(counts, s)
+	}
+	fmt.Fprintf(b, "  Volumes     %s\n", strings.Join(counts, ", "))
+	byName := coverageByName(c)
+	var list []model.VolumeCoverage
+	for _, v := range rows {
+		vc, ok := byName[v.Name]
+		if ok && (verbose || vc.Coverage != model.CoverageDeclared) {
+			list = append(list, vc)
+		}
+	}
+	if len(list) > 0 {
+		nw, cw := 0, 0
+		for _, vc := range list {
+			nw = max(nw, width(Safe(displayName(vc.Name))))
+			cw = max(cw, width(vc.Coverage))
+		}
+		for _, vc := range list {
+			detail := Safe(vc.Reason)
+			if vc.LastBackupAt != "" {
+				detail = "last " + Safe(vc.LastBackupAt) + ": " + detail
+			}
+			fmt.Fprintf(b, "  %s  %s  %s\n", pad(Safe(displayName(vc.Name)), nw), p.c(CoverageColor(vc.Coverage), pad(vc.Coverage, cw)), detail)
+		}
+	}
+	if n := len(c.UnmatchedEntries); n > 0 {
+		names := make([]string, 0, n)
+		for _, e := range c.UnmatchedEntries {
+			names = append(names, Safe(e.Volume))
+		}
+		fmt.Fprintf(b, "  Manifest entries for volumes not in this report (%d): %s\n", n, strings.Join(names, ", "))
+	}
+	b.WriteString("  A manifest entry does not prove that a backup exists, is complete or can be restored;\n" +
+		"  only a restore test shows that. Backups and volume contents are never read.\n")
 }
 
 func refLines(v model.Volume) []string {

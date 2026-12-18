@@ -37,8 +37,19 @@
     {{- end}}
   </nav>
   <p class="notice"><strong>Not a deletion list.</strong> {{.Report.Notice}}</p>
+{{- with .Report.BackupCoverage}}
+  <section class="coverage" aria-labelledby="coverage-title">
+    <h2 id="coverage-title">Backup coverage <span class="muted">declared by the manifest, not verified</span></h2>
+    <p>{{.ManifestEntries}} manifest entries · stale after {{age .MaxAgeSeconds}} · ages measured from {{.ReferenceTime}}</p>
+    <ul class="cov-counts">{{range $.CoverageCounts}}<li><span class="badge v-{{.Class}}">{{.Count}} {{.Class}}</span></li>{{end}}</ul>
+    {{- with .UnmatchedEntries}}
+    <p>Manifest entries for volumes not in this report ({{len .}}): {{range $i, $e := .}}{{if $i}}, {{end}}{{$e.Volume}}{{end}}</p>
+    {{- end}}
+    <p class="notice">{{.Notice}}</p>
+  </section>
+{{- end}}
   <table>
-    <thead><tr><th>Volume</th><th>Driver</th><th>Category</th><th class="num">Size</th><th>Referenced by</th></tr></thead>
+    <thead><tr><th>Volume</th><th>Driver</th><th>Category</th><th class="num">Size</th>{{if .Coverage}}<th>Backup</th>{{end}}<th>Referenced by</th></tr></thead>
     <tbody>
     {{- range .Volumes}}
     <tr>
@@ -46,17 +57,24 @@
       <td>{{.Driver}}{{if ne .DriverSupport "supported"}} <span class="tag warn">{{.DriverSupport}}</span>{{end}}</td>
       <td><span class="badge c-{{.Category}}">{{.Category}}</span></td>
       <td class="num">{{if eq .Size.Status "unavailable"}}<span class="muted" title="{{.Size.Reason}}">unavailable</span>{{else}}{{size .Size}}{{end}}</td>
+      {{- if $.Coverage}}{{$vc := index $.Coverage .Name}}
+      {{- if $vc.Coverage}}
+      <td><span class="badge v-{{$vc.Coverage}}" title="{{$vc.Reason}}">{{$vc.Coverage}}</span>{{if $vc.LastBackupAt}}<br><span class="muted">{{$vc.LastBackupAt}}</span>{{end}}</td>
+      {{- else}}
+      <td><span class="muted">–</span></td>
+      {{- end}}{{end}}
       <td>
         {{- if .References}}<ul class="refs">{{range .References}}<li>{{.ContainerName}} <span class="state s-{{.State}}">{{.State}}</span>{{if not .ReadWrite}} <span class="tag">ro</span>{{end}}{{if eq .Kind "bind-into-volume-dir"}} <span class="tag warn">bind mount of volume dir</span>{{end}} <span class="muted">→ {{.Destination}}</span></li>{{end}}</ul>{{else}}<span class="muted">none</span>{{end}}
         <details><summary>Why this category · checks before removing</summary>
           <p>{{.CategoryReason}}.</p>
           {{- if eq .Size.Status "unavailable"}}<p>Size unavailable: {{.Size.Reason}}.</p>{{end}}
+          {{- if $.Coverage}}{{$vc := index $.Coverage .Name}}{{if $vc.Coverage}}<p>Backup ({{$vc.Coverage}}, declared, not verified): {{$vc.Reason}}.</p>{{end}}{{end}}
           <ul>{{range .HumanReview}}<li>{{.}}</li>{{end}}</ul>
         </details>
       </td>
     </tr>
     {{- else}}
-    <tr><td colspan="5" class="muted">No volumes in this category.</td></tr>
+    <tr><td colspan="{{if .Coverage}}6{{else}}5{{end}}" class="muted">No volumes in this category.</td></tr>
     {{- end}}
     </tbody>
   </table>
