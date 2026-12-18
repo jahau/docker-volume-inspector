@@ -98,7 +98,7 @@ go build -trimpath ./cmd/docker-volume-inspector
 ```
 
 Release archives are reproducible: building a commit with `scripts/build-release.sh <version>`
-and the toolchain pinned in `go.mod` (go1.27.4) gives byte-identical archives, which CI checks.
+and the toolchain pinned in `go.mod` (go1.27.5) gives byte-identical archives, which CI checks.
 You can rebuild a release from its tag and compare the result with the published `SHA256SUMS`.
 
 ## Usage

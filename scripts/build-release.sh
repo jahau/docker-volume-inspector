@@ -2,7 +2,7 @@
 # Builds reproducible release archives:
 #   scripts/build-release.sh <version> [outdir]
 #
-# The same commit, version and Go toolchain (go.mod pins go1.27.4) produce
+# The same commit, version and Go toolchain (go.mod pins go1.27.5) produce
 # byte-identical archives: CGO is off, paths are trimmed, the build ID is
 # empty, VCS stamping is off (the version comes from -ldflags), and archive
 # entries are sorted, owned by 0:0 and timestamped with SOURCE_DATE_EPOCH
