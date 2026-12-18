@@ -4,7 +4,7 @@ Thanks for helping make Docker volumes less mysterious.
 
 ## Setup
 
-You need Go 1.26 or newer. `go.mod` pins the toolchain to go1.27.4, so with the default
+You need Go 1.26 or newer. `go.mod` pins the toolchain to go1.27.5, so with the default
 `GOTOOLCHAIN=auto` the go command fetches that version if yours is older.
 
 ```sh
@@ -13,10 +13,10 @@ cd docker-volume-inspector
 go build ./cmd/docker-volume-inspector
 ```
 
-No Go installed? Any `golang:1.27.4` container works:
+No Go installed? Any `golang:1.27.5` container works:
 
 ```sh
-docker run --rm -v "$PWD:/src" -w /src golang:1.27.4 go test ./...
+docker run --rm -v "$PWD:/src" -w /src golang:1.27.5 go test ./...
 ```
 
 Do not mount the Docker socket into that container. The normal tests never talk to a real daemon.
