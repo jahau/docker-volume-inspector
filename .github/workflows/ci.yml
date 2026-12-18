@@ -117,6 +117,9 @@ jobs:
           ./dvi --sizes --timestamp 2026-12-01T09:00:00Z --json demo-output/demo-snapshot.json --no-color > demo-output/terminal.txt
           ./dvi --sizes --timestamp 2026-12-01T09:00:00Z --color > demo-output/terminal.ansi
           ./dvi --sizes --timestamp 2026-12-01T09:00:00Z --verbose --no-color > demo-output/terminal-verbose.txt
+          ./dvi --timestamp 2026-12-01T09:00:00Z --no-color --backup-manifest examples/backup-manifest.json > demo-output/terminal-backup.txt
+          grep -q 'Backup coverage (declared by the manifest, not verified)' demo-output/terminal-backup.txt
+          grep -q 'demo_db .* missing' demo-output/terminal-backup.txt
           after="$(docker ps -a --no-trunc --format '{{.ID}} {{.State}}'; docker volume ls -q)"
           [ "$before" = "$after" ] || { echo "Docker objects changed during the scan"; exit 1; }
           cat demo-output/terminal.txt

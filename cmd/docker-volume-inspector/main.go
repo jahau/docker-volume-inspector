@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jahau/docker-volume-inspector/internal/backup"
 	"github.com/jahau/docker-volume-inspector/internal/compare"
 	"github.com/jahau/docker-volume-inspector/internal/dashboard"
 	"github.com/jahau/docker-volume-inspector/internal/dockerapi"
@@ -91,17 +92,22 @@ Scan flags:
   --verbose              show category reasons and the checks to make before removing a volume
   --no-color / --color   disable / force ANSI colors (NO_COLOR is honoured)
   --quiet                no terminal report (with --json FILE)
+  --backup-manifest FILE compare the volumes with a backup manifest (JSON; see README)
+  --backup-max-age AGE   backups older than this are "stale", e.g. 36h or 7d (default 48h)
 
-Show flags: --category, --verbose, --no-color, --color
+Show flags: --category, --verbose, --no-color, --color, --backup-manifest, --backup-max-age
 Compare flags: --json FILE ("-" = stdout), --no-color, --color, --quiet
 Serve flags:
   --listen ADDR          loopback address to listen on (default 127.0.0.1:7391)
   --input FILE           serve a saved JSON report instead of querying Docker
-  --host, --sizes, --size-timeout, --timeout, --show-host-paths as for scan
+  --host, --sizes, --size-timeout, --timeout, --show-host-paths,
+  --backup-manifest, --backup-max-age as for scan
 
 Exit status: 0 success, 1 file or report error, 2 usage error,
 3 Docker unreachable, permission denied or unsupported API version.
-Unused volumes and snapshot differences do not change the exit status.
+Unused volumes, snapshot differences and backup coverage do not change the exit status.
+Backup coverage only reflects what the manifest declares; it never proves that a
+backup exists or can be restored.
 `
 
 type scanOpts struct {
@@ -110,6 +116,65 @@ type scanOpts struct {
 	noColor, forceColor, quiet         bool
 	sizeTimeout, timeout               time.Duration
 	listen, input                      string
+	manifest, maxAge                   string
+}
+
+func addBackupFlags(fs *flag.FlagSet, o *scanOpts) {
+	fs.StringVar(&o.manifest, "backup-manifest", "", "")
+	fs.StringVar(&o.maxAge, "backup-max-age", "", "")
+}
+
+// coverage holds a parsed backup manifest and the maximum age to apply.
+type coverage struct {
+	manifest *backup.Manifest
+	maxAge   time.Duration
+}
+
+const defaultMaxAge = "48h"
+
+// loadCoverage reads the backup manifest before anything else happens, so a
+// bad manifest never costs a Docker scan. It returns nil without a manifest.
+func loadCoverage(o scanOpts, stderr io.Writer, usageErr usageFunc) (*coverage, int, bool) {
+	if o.manifest == "" {
+		if o.maxAge != "" {
+			return nil, usageErr("--backup-max-age needs --backup-manifest"), false
+		}
+		return nil, 0, true
+	}
+	age := o.maxAge
+	if age == "" {
+		age = defaultMaxAge
+	}
+	d, err := backup.ParseMaxAge(age)
+	if err != nil {
+		return nil, usageErr("--backup-max-age: %v", err), false
+	}
+	f, err := os.Open(o.manifest)
+	if err != nil {
+		fmt.Fprintf(stderr, "docker-volume-inspector: backup manifest: %v\n", err)
+		return nil, exitError, false
+	}
+	defer f.Close()
+	m, err := backup.ParseManifest(f)
+	if err != nil {
+		fmt.Fprintf(stderr, "docker-volume-inspector: backup manifest %s: %v\n", o.manifest, err)
+		return nil, exitError, false
+	}
+	return &coverage{manifest: m, maxAge: d}, 0, true
+}
+
+// apply adds backup coverage to rep. rep must not be shared: the field is set
+// in place.
+func (c *coverage) apply(rep *model.Report) error {
+	if c == nil {
+		return nil
+	}
+	cov, err := backup.Evaluate(rep, c.manifest, c.maxAge)
+	if err != nil {
+		return err
+	}
+	rep.BackupCoverage = cov
+	return nil
 }
 
 func addDockerFlags(fs *flag.FlagSet, o *scanOpts) {
@@ -276,6 +341,7 @@ func runScan(ctx context.Context, args []string, stdout, stderr io.Writer, usage
 	addTextFlags(fs, &o)
 	fs.StringVar(&o.jsonOut, "json", "", "")
 	fs.BoolVar(&o.quiet, "quiet", false, "")
+	addBackupFlags(fs, &o)
 	pos, code, ok := parse(fs, args, usageErr)
 	if !ok {
 		if code == exitOK {
@@ -292,9 +358,17 @@ func runScan(ctx context.Context, args []string, stdout, stderr io.Writer, usage
 	if _, err := reportTime(o.timestamp, os.Getenv); err != nil {
 		return usageErr("%v", err)
 	}
+	cov, code, ok := loadCoverage(o, stderr, usageErr)
+	if !ok {
+		return code
+	}
 	rep, err := scanOnce(ctx, o)
 	if err != nil {
 		return dockerExit(stderr, err)
+	}
+	if err := cov.apply(rep); err != nil {
+		fmt.Fprintf(stderr, "docker-volume-inspector: %v\n", err)
+		return exitError
 	}
 	return emitReport(rep, o, stdout, stderr)
 }
@@ -344,6 +418,7 @@ func runShow(args []string, stdout, stderr io.Writer, usageErr usageFunc) int {
 	var o scanOpts
 	fs := newFlagSet("show")
 	addTextFlags(fs, &o)
+	addBackupFlags(fs, &o)
 	pos, code, ok := parse(fs, args, usageErr)
 	if !ok {
 		return code
@@ -354,8 +429,17 @@ func runShow(args []string, stdout, stderr io.Writer, usageErr usageFunc) int {
 	if !validCategory(o.category) {
 		return usageErr("unknown --category %q", o.category)
 	}
+	cov, code, ok := loadCoverage(o, stderr, usageErr)
+	if !ok {
+		return code
+	}
 	rep, err := readReport(pos[0])
 	if err != nil {
+		fmt.Fprintf(stderr, "docker-volume-inspector: %v\n", err)
+		return exitError
+	}
+	// A manifest given here replaces any coverage stored in the snapshot.
+	if err := cov.apply(rep); err != nil {
 		fmt.Fprintf(stderr, "docker-volume-inspector: %v\n", err)
 		return exitError
 	}
@@ -421,6 +505,7 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer, usag
 	addDockerFlags(fs, &o)
 	fs.StringVar(&o.listen, "listen", "127.0.0.1:7391", "")
 	fs.StringVar(&o.input, "input", "", "")
+	addBackupFlags(fs, &o)
 	pos, code, ok := parse(fs, args, usageErr)
 	if !ok {
 		return code
@@ -434,10 +519,18 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer, usag
 	if _, err := reportTime(o.timestamp, os.Getenv); err != nil {
 		return usageErr("%v", err)
 	}
+	cov, code, ok := loadCoverage(o, stderr, usageErr)
+	if !ok {
+		return code
+	}
 	cfg := dashboard.Config{RequestTimeout: o.timeout + o.sizeTimeout}
 	if o.input != "" {
 		rep, err := readReport(o.input)
 		if err != nil {
+			fmt.Fprintf(stderr, "docker-volume-inspector: %v\n", err)
+			return exitError
+		}
+		if err := cov.apply(rep); err != nil {
 			fmt.Fprintf(stderr, "docker-volume-inspector: %v\n", err)
 			return exitError
 		}
@@ -453,7 +546,14 @@ func runServe(ctx context.Context, args []string, stdout, stderr io.Writer, usag
 			if oo.timestamp == "" && os.Getenv("SOURCE_DATE_EPOCH") == "" {
 				oo.timestamp = inspect.FormatTime(now())
 			}
-			return scanOnce(rctx, oo)
+			rep, err := scanOnce(rctx, oo)
+			if err != nil {
+				return nil, err
+			}
+			if err := cov.apply(rep); err != nil {
+				return nil, err
+			}
+			return rep, nil
 		}
 	}
 	err := dashboard.Serve(ctx, o.listen, cfg, func(url string) {

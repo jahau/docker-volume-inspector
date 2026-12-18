@@ -54,3 +54,9 @@ details ul { margin: 4px 0; padding-left: 18px; }
 .error pre { white-space: pre-wrap; background: var(--panel); padding: 12px; border: 1px solid var(--red); border-radius: 6px; }
 footer { color: var(--muted); font-size: 12px; padding: 24px; }
 footer a { color: var(--accent); }
+.badge.v-declared { color: var(--green); }
+.badge.v-stale { color: var(--yellow); }
+.badge.v-missing, .badge.v-unknown { color: var(--red); }
+.coverage { margin: 16px 0; }
+.coverage h2 .muted { font-size: 13px; font-weight: normal; }
+.cov-counts { list-style: none; padding: 0; display: flex; gap: 16px; flex-wrap: wrap; }

@@ -223,6 +223,102 @@ func TestUsageAndErrors(t *testing.T) {
 	}
 }
 
+const demoManifest = "../../examples/backup-manifest.json"
+
+func TestBackupCoverageGolden(t *testing.T) {
+	args := []string{"--host", "fixture://demo", "--sizes", "--backup-manifest", demoManifest}
+	golden(t, "demo-backup.json", []byte(scanJSON(t, args...)))
+	code, out, errOut := runCLI(t, append([]string{"--timestamp", ts, "--no-color"}, args...)...)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	golden(t, "demo-backup.txt", []byte(out))
+	code, out, _ = runCLI(t, append([]string{"--timestamp", ts, "--no-color", "--verbose", "--backup-max-age", "14d"}, args...)...)
+	if code != 0 {
+		t.Fatal(code)
+	}
+	golden(t, "demo-backup-verbose-14d.txt", []byte(out))
+	for _, want := range []string{
+		"nfs_media      declared  last 2026-11-20T03:00:00Z: last declared backup is 11d 6h old, within the 14d limit",
+		"stale after 14d",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+
+	// Without a manifest nothing changes: no backupCoverage key, no BACKUP column.
+	plain := scanJSON(t, "--host", "fixture://demo", "--sizes")
+	if strings.Contains(plain, "backupCoverage") {
+		t.Error("backupCoverage present without a manifest")
+	}
+	_, text, _ := runCLI(t, "--host", "fixture://demo", "--sizes", "--timestamp", ts, "--no-color")
+	if strings.Contains(text, "BACKUP") || strings.Contains(text, "Backup coverage") {
+		t.Error("backup column without a manifest")
+	}
+}
+
+func TestBackupCoverageShowAndManifestUnchanged(t *testing.T) {
+	before, err := os.ReadFile(demoManifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	plain, withCov := filepath.Join(dir, "plain.json"), filepath.Join(dir, "cov.json")
+	if code, _, e := runCLI(t, "--host", "fixture://demo", "--sizes", "--timestamp", ts, "--json", plain, "--quiet"); code != 0 {
+		t.Fatal(e)
+	}
+	if code, _, e := runCLI(t, "--host", "fixture://demo", "--sizes", "--timestamp", ts, "--json", withCov, "--quiet", "--backup-manifest", demoManifest); code != 0 {
+		t.Fatal(e)
+	}
+	// show computes coverage for an old snapshot, from the snapshot's own time,
+	// and the result equals what scan stored.
+	_, fromShow, _ := runCLI(t, "show", "--no-color", "--backup-manifest", demoManifest, plain)
+	_, stored, _ := runCLI(t, "show", "--no-color", withCov)
+	if fromShow != stored || !strings.Contains(stored, "Backup coverage") {
+		t.Errorf("show with manifest differs from stored coverage:\n%s\n---\n%s", fromShow, stored)
+	}
+	// A manifest given to show replaces stored coverage.
+	_, replaced, _ := runCLI(t, "show", "--no-color", "--backup-max-age", "30d", "--backup-manifest", demoManifest, withCov)
+	if !strings.Contains(replaced, "stale after 30d") {
+		t.Errorf("stored coverage not replaced:\n%s", replaced)
+	}
+	// Snapshots with coverage still compare like before.
+	if code, out, _ := runCLI(t, "compare", "--no-color", plain, withCov); code != 0 || !strings.Contains(out, "Changed (0)") {
+		t.Errorf("compare: %d %s", code, out)
+	}
+	after, _ := os.ReadFile(demoManifest)
+	if !bytes.Equal(before, after) {
+		t.Error("manifest modified")
+	}
+}
+
+func TestBackupManifestErrors(t *testing.T) {
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "bad.json")
+	_ = os.WriteFile(bad, []byte(`{"schema": "docker-volume-inspector/backup-manifest", "schemaVersion": 1, "entries": [{"volume": "a", "lastBackupAt": "last night"}]}`), 0o600)
+	// A tcp host that would fail proves the manifest is checked before Docker.
+	cases := []struct {
+		args []string
+		code int
+		msg  string
+	}{
+		{[]string{"--host", "unix:///x", "--backup-manifest", bad}, exitError, `entries[0] (volume "a"): "lastBackupAt" must be an RFC 3339 time`},
+		{[]string{"--host", "unix:///x", "--backup-manifest", filepath.Join(dir, "missing.json")}, exitError, "backup manifest"},
+		{[]string{"--host", "unix:///x", "--backup-manifest", "../../testdata/golden/demo.json"}, exitError, "unexpected schema"},
+		{[]string{"--host", "unix:///x", "--backup-manifest", demoManifest, "--backup-max-age", "soon"}, exitUsage, "invalid maximum age"},
+		{[]string{"--host", "unix:///x", "--backup-max-age", "7d"}, exitUsage, "--backup-max-age needs --backup-manifest"},
+		{[]string{"show", "--backup-manifest", bad, "../../testdata/golden/demo.json"}, exitError, "lastBackupAt"},
+		{[]string{"serve", "--backup-manifest", bad}, exitError, "lastBackupAt"},
+	}
+	for _, c := range cases {
+		code, _, errOut := runCLI(t, c.args...)
+		if code != c.code || !strings.Contains(errOut, c.msg) {
+			t.Errorf("%v: exit %d (want %d), stderr %q (want %q)", c.args, code, c.code, errOut, c.msg)
+		}
+	}
+}
+
 func TestDockerFailuresExitThree(t *testing.T) {
 	s := &fixture.Server{Dir: "../../testdata/api/demo", APIVersion: "1.20"}
 	srv := httptest.NewServer(s)

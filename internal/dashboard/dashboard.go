@@ -27,6 +27,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jahau/docker-volume-inspector/internal/backup"
 	"github.com/jahau/docker-volume-inspector/internal/dockerapi"
 	"github.com/jahau/docker-volume-inspector/internal/model"
 	"github.com/jahau/docker-volume-inspector/internal/render"
@@ -241,6 +242,15 @@ type pageData struct {
 	Filter     string
 	Volumes    []model.Volume
 	Categories []categoryCount
+	// Coverage maps volume names to backup coverage; nil without a manifest.
+	Coverage map[string]model.VolumeCoverage
+	// CoverageCounts lists the coverage classes in order, with counts.
+	CoverageCounts []coverageCount
+}
+
+type coverageCount struct {
+	Class string
+	Count int
 }
 
 type categoryCount struct {
@@ -269,6 +279,15 @@ func (s *server) page(w http.ResponseWriter, r *http.Request) {
 		for _, v := range rep.Volumes {
 			if filter == "" || v.Category == filter {
 				data.Volumes = append(data.Volumes, v)
+			}
+		}
+		if c := rep.BackupCoverage; c != nil {
+			data.Coverage = map[string]model.VolumeCoverage{}
+			for _, vc := range c.Volumes {
+				data.Coverage[vc.Name] = vc
+			}
+			for _, class := range model.CoverageClasses {
+				data.CoverageCounts = append(data.CoverageCounts, coverageCount{class, c.Summary[class]})
 			}
 		}
 	}
@@ -302,6 +321,7 @@ var funcs = template.FuncMap{
 		return "unavailable"
 	},
 	"title": model.CategoryTitle,
+	"age":   func(seconds int64) string { return backup.FormatAge(time.Duration(seconds) * time.Second) },
 	"bytes": render.Bytes,
 	"short": func(n string) string {
 		if len(n) == 64 && strings.Trim(n, "0123456789abcdef") == "" {

@@ -77,6 +77,37 @@ A complete example generated from the bundled fixtures is
 | `not included in the daemon's disk-usage response` | Volume created or removed between the two queries. |
 | `disk-usage query failed / timed out / was refused` | The `/system/df` request failed; all local sizes are unavailable and a warning is added. |
 
+## Backup coverage
+
+With `--backup-manifest`, a report gets an optional `backupCoverage` object. Without it the key is
+absent and the report is unchanged. `compare` ignores it.
+
+| Field | Meaning |
+| --- | --- |
+| `manifestSchemaVersion`, `manifestEntries` | Schema version and number of entries of the manifest. The manifest's path is not recorded. |
+| `referenceTime` | The time ages are measured from: the report's `generatedAt`. |
+| `maxAgeSeconds` | `--backup-max-age` in seconds. |
+| `summary` | Number of volumes per coverage class (`declared`, `stale`, `missing`, `unknown`; all four always present). |
+| `volumes[]` | One entry per volume of the report, sorted by name: `name`, `coverage`, `reason`, `manifestEntries` (entries naming the volume), and when there is exactly one entry its `lastBackupAt` (UTC) and `status`. `ageSeconds` is set when the age could be computed. |
+| `unmatchedEntries[]` | Manifest entries (`volume`, `lastBackupAt`, `status`) for volumes not in the report, sorted by volume and time. |
+| `notice` | Fixed text: a manifest entry does not prove that a backup exists or can be restored. |
+
+The coverage classes are explained in the [README](../README.md#backup-coverage). A complete
+example is [testdata/golden/demo-backup.json](../testdata/golden/demo-backup.json), generated from
+[examples/backup-manifest.json](../examples/backup-manifest.json).
+
+### Backup manifest
+
+The manifest read by `--backup-manifest` is its own versioned document:
+
+```json
+{ "schema": "docker-volume-inspector/backup-manifest", "schemaVersion": 1, "entries": [ ... ] }
+```
+
+Each entry has `volume` (required), `lastBackupAt` (RFC 3339, optional) and `status` (`ok`,
+`partial` or `failed`, optional; absent means `ok`). Unknown fields are rejected, so a misspelt
+field name is an error rather than a silently missing value.
+
 ## Comparison fields
 
 `old`/`new` describe the two snapshots. `added` and `removed` list volumes by name. `changed`
