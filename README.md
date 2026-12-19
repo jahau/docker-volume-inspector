@@ -1,5 +1,9 @@
 # docker-volume-inspector
 
+[![CI](https://github.com/jahau/docker-volume-inspector/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/docker-volume-inspector/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jahau/docker-volume-inspector)](https://github.com/jahau/docker-volume-inspector/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 See which containers use each Docker volume, which volumes nothing references, and how big
 they are, without changing anything. The tool only reads from the Docker API. It never
 deletes or modifies Docker objects, never starts helper containers and never reads volume
