@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
 - Backup coverage reporting (`--backup-manifest FILE` for `scan`, `show` and `serve`): compares
@@ -24,6 +26,11 @@ All notable changes are documented here. The format follows
 
 - Without `--backup-manifest`, every report format is byte-identical to before. The tool still
   only reads: the manifest file is read, nothing else about backups is touched.
+
+### Security
+
+- Release binaries are built with Go 1.27.5 instead of 1.27.4. It fixes four vulnerabilities in the
+  Go standard library (in `encoding/json` and others) that `govulncheck` reported.
 
 ## [0.1.0] - 2026-12-10
 
@@ -52,5 +59,6 @@ First release.
 - Mocked Engine API tests, fixture and golden report tests, integration tests against a disposable
   daemon in CI, reproducible release archives with third-party licences.
 
-[Unreleased]: https://github.com/jahau/docker-volume-inspector/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jahau/docker-volume-inspector/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jahau/docker-volume-inspector/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jahau/docker-volume-inspector/releases/tag/v0.1.0
