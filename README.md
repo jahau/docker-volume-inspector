@@ -53,22 +53,22 @@ and after a cleanup or a Compose migration.
 ## Install
 
 Prebuilt binaries are on the [releases page](https://github.com/jahau/docker-volume-inspector/releases).
-Each release has one archive per platform and a `SHA256SUMS` file. For v0.1.0:
+Each release has one archive per platform and a `SHA256SUMS` file. For v0.2.0:
 
 | Platform | Archive |
 | --- | --- |
-| Linux x86-64 | `docker-volume-inspector_0.1.0_linux_amd64.tar.gz` |
-| Linux ARM64 | `docker-volume-inspector_0.1.0_linux_arm64.tar.gz` |
-| macOS Intel | `docker-volume-inspector_0.1.0_darwin_amd64.tar.gz` |
-| macOS Apple silicon | `docker-volume-inspector_0.1.0_darwin_arm64.tar.gz` |
-| Windows x86-64 | `docker-volume-inspector_0.1.0_windows_amd64.zip` |
-| Windows ARM64 | `docker-volume-inspector_0.1.0_windows_arm64.zip` |
+| Linux x86-64 | `docker-volume-inspector_0.2.0_linux_amd64.tar.gz` |
+| Linux ARM64 | `docker-volume-inspector_0.2.0_linux_arm64.tar.gz` |
+| macOS Intel | `docker-volume-inspector_0.2.0_darwin_amd64.tar.gz` |
+| macOS Apple silicon | `docker-volume-inspector_0.2.0_darwin_arm64.tar.gz` |
+| Windows x86-64 | `docker-volume-inspector_0.2.0_windows_amd64.zip` |
+| Windows ARM64 | `docker-volume-inspector_0.2.0_windows_arm64.zip` |
 
 Download the archive for your platform and `SHA256SUMS`, check the checksum, unpack, and put
 the binary on your `PATH`. For example, on Linux x86-64:
 
 ```sh
-v=0.1.0
+v=0.2.0
 base=https://github.com/jahau/docker-volume-inspector/releases/download/v$v
 curl -fsSLO "$base/docker-volume-inspector_${v}_linux_amd64.tar.gz"
 curl -fsSLO "$base/SHA256SUMS"
@@ -78,9 +78,9 @@ tar -xzf "docker-volume-inspector_${v}_linux_amd64.tar.gz"
 ```
 
 On macOS check with
-`grep docker-volume-inspector_0.1.0_darwin_arm64.tar.gz SHA256SUMS | shasum -a 256 --check`
+`grep docker-volume-inspector_0.2.0_darwin_arm64.tar.gz SHA256SUMS | shasum -a 256 --check`
 (or `_darwin_amd64`); on Windows compare the output
-of `Get-FileHash docker-volume-inspector_0.1.0_windows_amd64.zip` (PowerShell) with the line in
+of `Get-FileHash docker-volume-inspector_0.2.0_windows_amd64.zip` (PowerShell) with the line in
 `SHA256SUMS`. Each archive holds one directory, named like the archive, with the binary
 (`docker-volume-inspector`, or `docker-volume-inspector.exe` on Windows), `LICENSE`, `README.md`,
 `CHANGELOG.md`, `SECURITY.md`, the Go licence (`LICENSE-Go`) and the licence and NOTICE files of
