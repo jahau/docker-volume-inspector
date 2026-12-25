@@ -6,8 +6,8 @@ toolchain go1.27.5
 
 require (
 	github.com/containerd/errdefs v1.0.0
-	github.com/moby/moby/api v1.57.0
-	github.com/moby/moby/client v0.6.3
+	github.com/moby/moby/api v1.57.1
+	github.com/moby/moby/client v0.6.4
 )
 
 require (

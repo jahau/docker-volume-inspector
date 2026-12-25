@@ -1,6 +1,7 @@
 # License review
 
-Reviewed: 2026-12-09, for the initial implementation.
+Reviewed: 2026-12-09, for the initial implementation. Updated 2026-12-25 for `moby/moby/client` v0.6.4
+and `moby/moby/api` v1.57.1: same licence text as before, no `NOTICE` file.
 
 ## Project license
 
@@ -12,7 +13,7 @@ below use licences that are compatible with distributing an MIT-licensed binary 
 
 Since Docker Engine v29 the Go client is published as the `github.com/moby/moby/client` and
 `github.com/moby/moby/api` modules (first release v0.1.0 on 2025-11-10). The legacy
-`github.com/docker/docker` module stopped at v28.5.2+incompatible (2025-11-05). This project uses `github.com/moby/moby/client` v0.6.3 (latest on 2026-12-09) with automatic API
+`github.com/docker/docker` module stopped at v28.5.2+incompatible (2025-11-05). This project uses `github.com/moby/moby/client` v0.6.4 (latest on 2026-12-25) with automatic API
 version negotiation (Engine API 1.40 to 1.57).
 
 ## Modules compiled into the binary
@@ -23,8 +24,8 @@ CI fails if a linked module is missing from this table (`lint` job).
 | Module | Version | License | Notes |
 | --- | --- | --- | --- |
 | Go standard library | go1.27.5 | BSD-3-Clause | |
-| `github.com/moby/moby/client@v0.6.3` | v0.6.3 | Apache-2.0 | Docker Engine API client |
-| `github.com/moby/moby/api@v1.57.0` | v1.57.0 | Apache-2.0 | API types |
+| `github.com/moby/moby/client@v0.6.4` | v0.6.4 | Apache-2.0 | Docker Engine API client |
+| `github.com/moby/moby/api@v1.57.1` | v1.57.1 | Apache-2.0 | API types |
 | `github.com/containerd/errdefs@v1.0.0` | v1.0.0 | Apache-2.0 | error classes (also used directly) |
 | `github.com/containerd/errdefs/pkg@v0.3.0` | v0.3.0 | Apache-2.0 | |
 | `github.com/distribution/reference@v0.6.0` | v0.6.0 | Apache-2.0 | |
@@ -46,7 +47,7 @@ CI fails if a linked module is missing from this table (`lint` job).
 | `github.com/Microsoft/go-winio@v0.6.2` | v0.6.2 | MIT | Windows builds only (named pipes) |
 | `golang.org/x/sys@v0.50.0` | v0.50.0 | BSD-3-Clause | Windows builds only |
 
-The OpenTelemetry modules are upgraded beyond what `moby/moby/client` v0.6.3 requires (otel
+The OpenTelemetry modules are upgraded beyond what `moby/moby/client` v0.6.4 requires (otel
 v1.35.0, otelhttp v0.60.0) because `govulncheck` reports GO-2026-6974 as reachable in
 `go.opentelemetry.io/otel/trace` v1.35.0 (fixed in v1.47.0). The tests and `govulncheck` pass with
 the versions above.
